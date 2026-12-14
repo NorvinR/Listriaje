@@ -254,6 +254,22 @@ Anota tus fallos reales de la unidad activa (Libro · File · Lección):
 - La gramática se aprende en la producción: si solo te da tiempo a un paso, haz el 6.
 - Los «por qué» escritos con tus palabras valen más que la regla copiada.
 
+### Prueba rápida (5 minutos)
+
+Para comprobar que todo funciona en tu navegador. Los ejemplos del File 4 sirven de conejillo de indias; si se borran, *Restaurar ejemplos*.
+
+1. Abre `triaje.html` y pulsa la pestaña **Grammar**.
+2. Arriba: **Student Book · File 4 · Lección A**. Deben verse el punto *Past perfect continuous (narrative tenses)* (en **Practicado**) y el error *When I arrived, they already checked in.* (con «Mañana»).
+3. **Filtro por lección**: cambia Lección a **B** → el tablero queda vacío con su mensaje. Vuelve a **A**.
+4. **Filtro por libro**: cambia Libro a **Workbook** → vacío. Vuelve a **Student Book**.
+5. **Añadir punto**: con Lección **B**, escribe `Past simple vs past continuous` → *Añadir*. Aparece en **Visto**. Pulsa **Producido** → el chip **Producidos** sube a `1/2`.
+6. **Añadir error**: en esa misma unidad, *He said me that* → *He told me that* → *tell + persona* → *Añadir error*. Queda con «Mañana».
+7. **Contadores por File**: vuelve a Lección **A**. No ves el punto ni el error de B, pero el chip **Producidos** sigue en `1/2` (cuenta el File completo).
+8. **Deshacer**: pulsa *Deshacer* (o Ctrl+Z) → se revierte el último cambio.
+9. **Guardar copia** → se descarga `triaje-copia.json`. Pulsa *Vaciar este File* (acepta) y luego *Abrir copia* → vuelve todo, también el grammar.
+
+El **repaso de errores** solo se abre cuando algún error llega a su fecha. Para probarlo hoy sin esperar a mañana: en tu copia `.json`, cambia el `due` de un error por uno de hace dos días y ábrela con *Abrir copia*; el error saldrá como «Toca repaso» y el botón **Repasar** se activará.
+
 ---
 
 ## Datos y privacidad
