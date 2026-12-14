@@ -1,8 +1,10 @@
 # Triaje de vocabulario
 
-Pantalla de triaje para decidir qué vocabulario de un curso merece tarjeta y cuál no. Pensada para el vocabulario de *American English File* (2.ª ed., Level 4), pero sirve para cualquier lista de palabras: las unidades se llaman simplemente **File 1–10**.
+Pantalla de triaje para decidir qué vocabulario de un curso merece tarjeta y cuál no, con una segunda pestaña de **Grammar** (checklist de puntos de gramática y registro de errores con repaso espaciado). Pensada para *American English File* (2.ª ed., Level 4), pero sirve para cualquier curso: las unidades se llaman simplemente **File 1–10**.
 
 Es un único archivo HTML autocontenido: **sin instalación, sin servidor, sin internet y sin cuentas**. Todo se guarda en el propio navegador.
+
+La app tiene dos pestañas arriba a la izquierda: **Vocabulario** y **Grammar**. Comparten el selector de File y la copia de seguridad (`Guardar copia` / `Abrir copia`); el resto de este documento se organiza en esas dos partes.
 
 ---
 
@@ -102,7 +104,7 @@ También puedes **arrastrar** tarjetas entre columnas.
 | `Esc` | Deseleccionar / cerrar diálogo |
 | Clic en una tarjeta | Seleccionarla (para usar `1/2/3`/`Supr`) |
 
-Los atajos no se disparan mientras escribes en un campo de texto.
+Los atajos no se disparan mientras escribes en un campo de texto. `1/2/3`, `Supr` y `/` solo funcionan en la pestaña **Vocabulario**; `Ctrl+Z` y `Esc` funcionan en ambas.
 
 ---
 
@@ -158,10 +160,10 @@ En Anki: **Archivo → Importar**, separador coma, 3 campos. Ejemplo de fila:
 > **Importante:** al abrir el archivo desde el disco (`file://`), algunos navegadores basados en Chromium **no conservan `localStorage` al recargar**. Por eso la cabecera muestra **• sin guardar** hasta que hagas una copia, y el navegador pide confirmación si intentas cerrar con cambios pendientes. Rutina: **triaje → Guardar copia → cerrar**. Si tu navegador sí conserva el almacenamiento local, al volver tendrás todo donde lo dejaste.
 
 ### Vaciar este File
-Borra todas las tarjetas del File actual (pide confirmación). Se puede deshacer con Ctrl+Z.
+Borra todas las tarjetas del File actual **y también su grammar** (puntos del checklist y errores registrados). Pide confirmación y se puede deshacer con Ctrl+Z.
 
 ### Restaurar ejemplos
-Vuelve a poner las 3 tarjetas de ejemplo en **Student Book · File 4 · Lección A**:
+Vuelve a poner los ejemplos en el **File 4**:
 
 | Palabra | Columna | Contenido |
 |---|---|---|
@@ -169,7 +171,49 @@ Vuelve a poner las 3 tarjetas de ejemplo en **Student Book · File 4 · Lección
 | long-term parking lot | ② | — |
 | understanding (staff) | ③ | — |
 
-No duplica: solo añade las que falten. Si estás en otro libro, File o lección, cambia a Student Book · File 4 · A para mostrarlas.
+Y en la pestaña Grammar:
+
+- Punto de ejemplo: **Past perfect continuous (narrative tenses)**, lección A, estado *Practicado*.
+- Error de ejemplo: *When I arrived, they already checked in.* → *When I arrived, they had already checked in.*
+
+No duplica: solo añade los que falten. Si estás en otro libro, File o lección, cambia a Student Book · File 4 · A para mostrarlos.
+
+---
+
+## Grammar
+
+La pestaña **Grammar** (arriba a la izquierda, junto a *Vocabulario*) sirve para llevar el estudio de la gramática con el ciclo de 4 pasos. Usa el mismo selector **File** que el vocabulario; Libro, Lección y el temporizador son solo de la pestaña Vocabulario. El checklist y el registro de errores son **por File**.
+
+### Checklist de grammar
+
+Añade cada punto del Grammar Bank de una lección (A · B · C):
+
+1. Elige la **lección** y escribe el **nombre del punto** → *Añadir*. Entra en estado **Visto**.
+2. Cada punto tiene cuatro estados que se pulsan directamente:
+   - **Visto**: viste la regla / hiciste la lección.
+   - **Practicado**: ejercicios hechos y corregidos.
+   - **Producido**: frases tuyas o una nota de voz usando la estructura.
+   - **Repasado**: hoja en blanco 48–72 h después.
+3. Si un punto lleva más de **48 h en Producido**, aparece la etiqueta **«Toca repaso»**.
+4. La barra superior muestra **Producidos n/total** (puntos en Producido o Repasado).
+
+### Registro de errores
+
+Anota tus fallos reales:
+
+1. **Lo que escribí o dije** (incorrecto), **Lo correcto** y **Por qué** (opcional) → *Añadir error* (o Enter en cualquier campo).
+2. Cada error entra en **repaso espaciado a 1, 3, 7, 14 y 30 días**. Debajo se ve cuándo toca: «Mañana», «En 3 días» o **«Toca repaso»** en naranja.
+3. **Repasar (n)** abre los errores que tocan hoy. Se muestra lo incorrecto; pulsas **Ver corrección** y luego:
+   - **Lo tenía** → avanza al siguiente intervalo (3, 7, 14, 30 días).
+   - **Otra vez** → vuelve al día 1 y suma un fallo.
+4. La barra superior muestra **Errores para hoy n** (en naranja si hay alguno). El botón *Repasar* se desactiva cuando n = 0.
+
+### El ciclo de 4 pasos, en orden
+
+1. **Intento a ciegas**: haz el ejercicio del Grammar Bank antes de leer la regla. Al terminar la lección, añade el punto al checklist (**Visto**).
+2. **Regla y práctica**: lee la regla, resúmela con tus palabras, haz los ejercicios del Workbook y corrígelos → **Practicado**.
+3. **Producción**: cinco frases tuyas o nota de voz de 60 s → **Producido**. Los fallos de cualquier paso van al **registro de errores**.
+4. **Recuerdo activo**: 48–72 h después, hoja en blanco con forma, usos y ejemplos → **Repasado**.
 
 ---
 
@@ -190,6 +234,7 @@ No duplica: solo añade las que falten. Si estás en otro libro, File o lección
     "lesson": "A",
     "origin": "R",
     "intro": false,
+    "view": "vocab",
     "cards": [
       {
         "id": "abc123",
@@ -203,17 +248,47 @@ No duplica: solo añade las que falten. Si estás en otro libro, File o lección
         "meaning": "en ningún lado / sin rastro",
         "created": 1790000000000
       }
-    ]
+    ],
+    "grammar": {
+      "points": [
+        {
+          "id": "p1",
+          "file": "4",
+          "lesson": "A",
+          "name": "Past perfect continuous (narrative tenses)",
+          "status": "practicado",
+          "created": 1790000000000,
+          "updated": 1790000000000
+        }
+      ],
+      "errors": [
+        {
+          "id": "e1",
+          "file": "4",
+          "wrong": "When I arrived, they already checked in.",
+          "right": "When I arrived, they had already checked in.",
+          "why": "La acción anterior a otra pasada va en past perfect.",
+          "created": 1790000000000,
+          "step": 0,
+          "due": 1790086400000,
+          "reviews": 0,
+          "misses": 0
+        }
+      ]
+    }
   }
 }
 ```
 
+- `view` es `vocab` o `grammar` (la pestaña activa).
 - `book` es `SB` (Student Book) o `WB` (Workbook).
 - `lesson` es `A`, `B` o `C`.
 - `pile` es uno de `inbox`, `active`, `passive`, `discard`.
 - `origin` es `VB`, `R` o `L`.
+- `grammar.points[].status` es `visto`, `practicado`, `producido` o `repasado`.
+- `grammar.errors[].step` es el índice en `ERR_INTERVALS` y `due` es el inicio del día en que toca el próximo repaso (timestamp en ms). `reviews` y `misses` cuentan repasos hechos y veces falladas.
 
-Las copias antiguas (sin `book` ni `lesson`) se siguen pudiendo abrir: sus tarjetas se migran a **Student Book · A**.
+Las copias antiguas (sin `book`, `lesson` ni `grammar`) se siguen pudiendo abrir: sus tarjetas se migran a **Student Book · A** y el grammar empieza vacío.
 
 ---
 
@@ -228,6 +303,9 @@ Todo está en `triaje.html`. Las constantes están al principio del `<script>`:
 | `ACTIVE_CAP` | `15` | Máximo recomendado de tarjetas en ① antes del aviso |
 | `CAPTURE_CAP` | `40` | Máximo recomendado de tarjetas en Inbox (fase de captura) antes del aviso |
 | `SESSION_MS` | `20*60*1000` | Duración de la sesión en milisegundos |
+| `STATUSES` / `STATUS_LABELS` | `visto`, `practicado`, `producido`, `repasado` | Estados del checklist de grammar |
+| `ERR_INTERVALS` | `[1,3,7,14,30]` | Días entre repasos de cada error de grammar |
+| `REVIEW_AFTER_H` | `48` | Horas que un punto debe estar en «Producido» para mostrar «Toca repaso» |
 | `LS_KEY` | `'triaje-vocab-aef4-v1'` | Clave de `localStorage` |
 | `PILE_META` | — | Títulos y descripciones de las columnas |
 
@@ -248,6 +326,8 @@ No hay dependencias externas: CSS y JavaScript van embebidos en el mismo archivo
 | El CSV abre raro en Excel | Está pensado para Anki; en Anki: Archivo → Importar → separador coma → 3 campos. |
 | «Vaciar este File» ha borrado algo que quería | Pulsa **Deshacer** (Ctrl+Z) inmediatamente; si ya cerraste, recupera desde tu última copia. |
 | El navegador pide confirmación al cerrar | Hay cambios sin guardar (`• sin guardar`). Guarda copia o acepta para salir. |
+| El botón **Repasar** de errores está desactivado | No hay errores que toquen hoy: se activa cuando alguno llega a su fecha `due` (y se ve «Toca repaso» en naranja). |
+| Cambio de File en Grammar y desaparecen puntos/errores | El checklist y el registro son por File: cambia el selector de File para ver los de otro. |
 
 ---
 
