@@ -394,6 +394,7 @@ No hay dependencias externas: CSS y JavaScript van embebidos en el mismo archivo
 
 ```
 triaje/
-├── triaje.html   # la aplicación completa (un solo archivo)
-└── README.md     # este documento
+├── triaje.html        # la aplicación completa (un solo archivo)
+├── PLAN-ESTUDIO.md    # plan de una sesión de estudio de 2 horas
+└── README.md          # este documento (manual de la app)
 ```
