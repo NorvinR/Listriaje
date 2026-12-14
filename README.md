@@ -208,12 +208,51 @@ Anota tus fallos reales:
    - **Otra vez** → vuelve al día 1 y suma un fallo.
 4. La barra superior muestra **Errores para hoy n** (en naranja si hay alguno). El botón *Repasar* se desactiva cuando n = 0.
 
-### El ciclo de 4 pasos, en orden
+### Guía paso a paso
 
-1. **Intento a ciegas**: haz el ejercicio del Grammar Bank antes de leer la regla. Al terminar la lección, añade el punto al checklist (**Visto**).
-2. **Regla y práctica**: lee la regla, resúmela con tus palabras, haz los ejercicios del Workbook y corrígelos → **Practicado**.
-3. **Producción**: cinco frases tuyas o nota de voz de 60 s → **Producido**. Los fallos de cualquier paso van al **registro de errores**.
-4. **Recuerdo activo**: 48–72 h después, hoja en blanco con forma, usos y ejemplos → **Repasado**.
+**Antes de empezar.** Elige el **File** en la cabecera. El checklist y el registro de errores son de ese File; si cambias de File, cambias de tablero de grammar.
+
+**Durante cada lección (A · B · C)**
+
+1. **Intento a ciegas (10 min).** Cuando el libro presente el punto, haz el ejercicio del Grammar Bank *antes* de leer la regla. Lo que falles es tu diagnóstico.
+2. **Lee la regla y resúmela (10 min).** En una tarjeta o media hoja: forma, uso, un ejemplo y tu error típico. Con tus palabras, sin copiar del libro.
+3. **Regístralo en la app.** Pestaña **Grammar** → elige la lección (A, B o C) → escribe el nombre del punto → *Añadir*. Queda en **Visto**.
+4. **Practica y corrige (10–15 min).** Ejercicios del Workbook de ese punto; corrige con la clave. Si lo entiendes y te sale → pulsa **Practicado**.
+5. **Anota los fallos.** Cada error real va al registro: *Lo que escribí o dije*, *Lo correcto* y *Por qué*. No inventes errores: solo los que has cometido tú.
+6. **Produce (5–10 min).** Cinco frases tuyas de verdad o una nota de voz de 60 segundos usando la estructura → pulsa **Producido**.
+7. **Recuerdo activo (48–72 h después, 5 min).** Hoja en blanco: escribe de memoria forma, usos y un ejemplo. Compara. Si te ha salido → **Repasado**. Si no, vuelve a **Practicado** y repite el ciclo.
+
+**Repaso de errores (2–3 min, casi a diario)**
+
+- Mira el chip **Errores para hoy n**: si está naranja, hay algo pendiente.
+- Pulsa **Repasar (n)** e intenta corregir mentalmente **antes** de pulsar *Ver corrección*.
+- **Lo tenía** → el error pasa a 3, 7, 14 y 30 días. **Otra vez** → vuelve a mañana.
+- Si no hay nada para hoy, el botón está desactivado: no hace falta repasar por repasar.
+
+**Semana tipo (un File cada 8–10 días)**
+
+| Momento | En la pestaña Grammar |
+|---|---|
+| Al empezar la lección | Añade el punto (queda en **Visto**) — 1 min |
+| Tras el Grammar Bank | Intento a ciegas + resumen de la regla con tus palabras |
+| Workbook | Ejercicios corregidos → **Practicado**; los fallos al registro |
+| Al terminar la lección | Producción (5 frases o audio) → **Producido** |
+| 48–72 h después | Hoja en blanco → **Repasado** |
+| Cualquier día de estudio | Si hay errores para hoy: **Repasar** (2–3 min) |
+
+**Ejemplo con los datos que trae la app (File 4)**
+
+- Punto *Past perfect continuous (narrative tenses)*, lección A, en **Practicado**: pruébalo marcándolo **Producido** cuando hayas escrito tus frases.
+- Error *When I arrived, they already checked in.* → *When I arrived, they had already checked in.*: mañana aparecerá como «Toca repaso» y podrás pulsar **Repasar**.
+- Los dos son ejemplos: bórralos con la **×** cuando añadas los tuyos (o recupéralos con *Restaurar ejemplos*).
+
+**Consejos**
+
+- No marques **Producido** sin haber escrito o hablado tú: el estado es un termómetro, no una medalla.
+- Un punto = un punto del Grammar Bank. Si una lección trae dos, regístralos por separado.
+- **Repasado** no es para siempre: si más adelante fallas ese punto en un ejercicio, bájalo a **Practicado** y repite el ciclo.
+- La gramática se aprende en la producción: si solo te da tiempo a un paso, haz el 6.
+- Los «por qué» escritos con tus palabras valen más que la regla copiada.
 
 ---
 
