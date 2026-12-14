@@ -173,8 +173,8 @@ Vuelve a poner los ejemplos en el **File 4**:
 
 Y en la pestaña Grammar:
 
-- Punto de ejemplo: **Past perfect continuous (narrative tenses)**, lección A, estado *Practicado*.
-- Error de ejemplo: *When I arrived, they already checked in.* → *When I arrived, they had already checked in.*
+- Punto de ejemplo: **Past perfect continuous (narrative tenses)**, en Student Book · File 4 · Lección A, estado *Practicado*.
+- Error de ejemplo: *When I arrived, they already checked in.* → *When I arrived, they had already checked in.* (misma unidad).
 
 No duplica: solo añade los que falten. Si estás en otro libro, File o lección, cambia a Student Book · File 4 · A para mostrarlos.
 
@@ -182,41 +182,41 @@ No duplica: solo añade los que falten. Si estás en otro libro, File o lección
 
 ## Grammar
 
-La pestaña **Grammar** (arriba a la izquierda, junto a *Vocabulario*) sirve para llevar el estudio de la gramática con el ciclo de 4 pasos. Usa el mismo selector **File** que el vocabulario; Libro, Lección y el temporizador son solo de la pestaña Vocabulario. El checklist y el registro de errores son **por File**.
+La pestaña **Grammar** (arriba a la izquierda, junto a *Vocabulario*) sirve para llevar el estudio de la gramática con el ciclo de 4 pasos. Usa los mismos selectores **Libro, File y Lección** que el vocabulario (el temporizador es solo de Vocabulario). La barra superior de Grammar indica la unidad activa: *Student Book · File 4 · Lección A*. Cada combinación **Libro · File · Lección** tiene su propio checklist y su propio registro de errores; los contadores **Producidos** y **Errores para hoy**, y el repaso de errores, se cuentan **por File completo** (todos los libros y lecciones), igual que en Vocabulario.
 
 ### Checklist de grammar
 
-Añade cada punto del Grammar Bank de una lección (A · B · C):
+Añade cada punto del Grammar Bank de la unidad activa:
 
-1. Elige la **lección** y escribe el **nombre del punto** → *Añadir*. Entra en estado **Visto**.
+1. Elige arriba **Libro, File y Lección** (A · B · C) y escribe el **nombre del punto** → *Añadir*. Se guarda en esa unidad y entra en estado **Visto**.
 2. Cada punto tiene cuatro estados que se pulsan directamente:
    - **Visto**: viste la regla / hiciste la lección.
    - **Practicado**: ejercicios hechos y corregidos.
    - **Producido**: frases tuyas o una nota de voz usando la estructura.
    - **Repasado**: hoja en blanco 48–72 h después.
 3. Si un punto lleva más de **48 h en Producido**, aparece la etiqueta **«Toca repaso»**.
-4. La barra superior muestra **Producidos n/total** (puntos en Producido o Repasado).
+4. La barra superior muestra **Producidos n/total** del File completo (puntos en Producido o Repasado).
 
 ### Registro de errores
 
-Anota tus fallos reales:
+Anota tus fallos reales de la unidad activa (Libro · File · Lección):
 
-1. **Lo que escribí o dije** (incorrecto), **Lo correcto** y **Por qué** (opcional) → *Añadir error* (o Enter en cualquier campo).
+1. **Lo que escribí o dije** (incorrecto), **Lo correcto** y **Por qué** (opcional) → *Añadir error* (o Enter en cualquier campo). Se guarda en la unidad elegida arriba.
 2. Cada error entra en **repaso espaciado a 1, 3, 7, 14 y 30 días**. Debajo se ve cuándo toca: «Mañana», «En 3 días» o **«Toca repaso»** en naranja.
-3. **Repasar (n)** abre los errores que tocan hoy. Se muestra lo incorrecto; pulsas **Ver corrección** y luego:
+3. **Repasar (n)** abre los errores que tocan hoy **en todo el File** (de cualquier libro o lección). Se muestra lo incorrecto; pulsas **Ver corrección** y luego:
    - **Lo tenía** → avanza al siguiente intervalo (3, 7, 14, 30 días).
    - **Otra vez** → vuelve al día 1 y suma un fallo.
 4. La barra superior muestra **Errores para hoy n** (en naranja si hay alguno). El botón *Repasar* se desactiva cuando n = 0.
 
 ### Guía paso a paso
 
-**Antes de empezar.** Elige el **File** en la cabecera. El checklist y el registro de errores son de ese File; si cambias de File, cambias de tablero de grammar.
+**Antes de empezar.** Elige arriba **Libro, File y Lección**. El checklist y el registro de errores que ves son los de esa unidad; al cambiar cualquiera de los tres, cambias de unidad. Los chips de progreso y el repaso de errores van por File completo.
 
 **Durante cada lección (A · B · C)**
 
 1. **Intento a ciegas (10 min).** Cuando el libro presente el punto, haz el ejercicio del Grammar Bank *antes* de leer la regla. Lo que falles es tu diagnóstico.
 2. **Lee la regla y resúmela (10 min).** En una tarjeta o media hoja: forma, uso, un ejemplo y tu error típico. Con tus palabras, sin copiar del libro.
-3. **Regístralo en la app.** Pestaña **Grammar** → elige la lección (A, B o C) → escribe el nombre del punto → *Añadir*. Queda en **Visto**.
+3. **Regístralo en la app.** Pestaña **Grammar** → elige arriba Libro, File y lección → escribe el nombre del punto → *Añadir*. Queda en **Visto**.
 4. **Practica y corrige (10–15 min).** Ejercicios del Workbook de ese punto; corrige con la clave. Si lo entiendes y te sale → pulsa **Practicado**.
 5. **Anota los fallos.** Cada error real va al registro: *Lo que escribí o dije*, *Lo correcto* y *Por qué*. No inventes errores: solo los que has cometido tú.
 6. **Produce (5–10 min).** Cinco frases tuyas de verdad o una nota de voz de 60 segundos usando la estructura → pulsa **Producido**.
@@ -233,16 +233,16 @@ Anota tus fallos reales:
 
 | Momento | En la pestaña Grammar |
 |---|---|
-| Al empezar la lección | Añade el punto (queda en **Visto**) — 1 min |
+| Al empezar la lección | Selecciona Libro/File/Lección arriba y añade el punto (queda en **Visto**) — 1 min |
 | Tras el Grammar Bank | Intento a ciegas + resumen de la regla con tus palabras |
 | Workbook | Ejercicios corregidos → **Practicado**; los fallos al registro |
 | Al terminar la lección | Producción (5 frases o audio) → **Producido** |
 | 48–72 h después | Hoja en blanco → **Repasado** |
 | Cualquier día de estudio | Si hay errores para hoy: **Repasar** (2–3 min) |
 
-**Ejemplo con los datos que trae la app (File 4)**
+**Ejemplo con los datos que trae la app (Student Book · File 4 · Lección A)**
 
-- Punto *Past perfect continuous (narrative tenses)*, lección A, en **Practicado**: pruébalo marcándolo **Producido** cuando hayas escrito tus frases.
+- Punto *Past perfect continuous (narrative tenses)*, en **Practicado**: pruébalo marcándolo **Producido** cuando hayas escrito tus frases.
 - Error *When I arrived, they already checked in.* → *When I arrived, they had already checked in.*: mañana aparecerá como «Toca repaso» y podrás pulsar **Repasar**.
 - Los dos son ejemplos: bórralos con la **×** cuando añadas los tuyos (o recupéralos con *Restaurar ejemplos*).
 
@@ -292,6 +292,7 @@ Anota tus fallos reales:
       "points": [
         {
           "id": "p1",
+          "book": "SB",
           "file": "4",
           "lesson": "A",
           "name": "Past perfect continuous (narrative tenses)",
@@ -303,7 +304,9 @@ Anota tus fallos reales:
       "errors": [
         {
           "id": "e1",
+          "book": "SB",
           "file": "4",
+          "lesson": "A",
           "wrong": "When I arrived, they already checked in.",
           "right": "When I arrived, they had already checked in.",
           "why": "La acción anterior a otra pasada va en past perfect.",
@@ -324,10 +327,11 @@ Anota tus fallos reales:
 - `lesson` es `A`, `B` o `C`.
 - `pile` es uno de `inbox`, `active`, `passive`, `discard`.
 - `origin` es `VB`, `R` o `L`.
+- `grammar.points[]` y `grammar.errors[]` llevan también `book` y `lesson`: la unidad a la que pertenecen.
 - `grammar.points[].status` es `visto`, `practicado`, `producido` o `repasado`.
 - `grammar.errors[].step` es el índice en `ERR_INTERVALS` y `due` es el inicio del día en que toca el próximo repaso (timestamp en ms). `reviews` y `misses` cuentan repasos hechos y veces falladas.
 
-Las copias antiguas (sin `book`, `lesson` ni `grammar`) se siguen pudiendo abrir: sus tarjetas se migran a **Student Book · A** y el grammar empieza vacío.
+Las copias antiguas se siguen pudiendo abrir: las tarjetas sin `book`/`lesson` se migran a **Student Book · A**, el grammar que no tenga `book` pasa a **Student Book** y sus errores sin `lesson` a la **lección A**. Si la copia no trae `grammar`, empieza vacío.
 
 ---
 

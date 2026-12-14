@@ -243,7 +243,7 @@
   </div>
 
   <div class="controls">
-    <label class="field vocab-only">Libro
+    <label class="field">Libro
       <select id="bookSel">
         <option value="SB">Student Book</option>
         <option value="WB">Workbook</option>
@@ -254,7 +254,7 @@
       <select id="fileSel"></select>
     </label>
 
-    <label class="field vocab-only">Lección
+    <label class="field">Lección
       <select id="lessonSel">
         <option value="A">A</option>
         <option value="B">B</option>
@@ -315,7 +315,7 @@
   <div class="gbar">
     <span class="chip" id="gChipPoints" title="Puntos del checklist marcados como Producido o Repasado / total del File">Producidos <b>0/0</b></span>
     <span class="chip" id="gChipDue" title="Errores del registro a los que les toca repaso hoy">Errores para hoy <b>0</b></span>
-    <span class="gdesc">File <b id="gFileLabel">4</b> · checklist del Grammar Bank y registro de errores</span>
+    <span class="gdesc">Estás en: <b id="gFileLabel">Student Book · File 4 · Lección A</b></span>
   </div>
 
   <div class="gwrap">
@@ -328,15 +328,10 @@
       <div class="gbody">
         <div id="gPoints" class="glist"></div>
         <form class="gform" id="pointForm" autocomplete="off">
-          <select id="pointLesson" aria-label="Lección">
-            <option value="A">Lección A</option>
-            <option value="B">Lección B</option>
-            <option value="C">Lección C</option>
-          </select>
-          <input id="pointName" placeholder="Punto del Grammar Bank (p. ej. past perfect continuous)…">
+          <input id="pointName" placeholder="Punto del Grammar Bank de esta lección (p. ej. past perfect continuous)…">
           <button class="btn primary" type="submit">Añadir</button>
         </form>
-        <div class="ghint">El ciclo de cada punto: <b>Visto</b> (viste la regla) → <b>Practicado</b> (ejercicios hechos y corregidos) → <b>Producido</b> (frases tuyas o una nota de voz) → <b>Repasado</b> (hoja en blanco 48–72 h después). Pulsa el estado para cambiarlo.</div>
+        <div class="ghint">El punto se añade a la unidad que tienes arriba (Libro · File · Lección). El ciclo: <b>Visto</b> (viste la regla) → <b>Practicado</b> (ejercicios hechos y corregidos) → <b>Producido</b> (frases tuyas o una nota de voz) → <b>Repasado</b> (hoja en blanco 48–72 h después). Pulsa el estado para cambiarlo.</div>
       </div>
     </section>
 
@@ -354,7 +349,7 @@
           <input id="errWhy" placeholder="Por qué (opcional)…">
           <button class="btn primary" id="addErrBtn" type="button">Añadir error</button>
         </div>
-        <div class="ghint">Cada error se repasa a los 1, 3, 7, 14 y 30 días; si lo fallas, vuelve al día 1. «Repasar» muestra los que tocan hoy.</div>
+        <div class="ghint">El error se guarda en la unidad que tienes arriba (Libro · File · Lección). Cada uno se repasa a los 1, 3, 7, 14 y 30 días; si lo fallas, vuelve al día 1. «Repasar» muestra los que tocan hoy en todo el File.</div>
       </div>
     </section>
   </div>
@@ -477,6 +472,7 @@
 
     g.points = g.points.filter(function(p){ return p && p.name; }).map(function(p){
       if(STATUSES.indexOf(p.status) === -1) p.status = 'visto';
+      if(!BOOKS[p.book]) p.book = 'SB';
       if(LESSONS.indexOf(p.lesson) === -1) p.lesson = 'A';
       if(!p.file) p.file = '4';
       if(!p.id) p.id = uid();
@@ -487,6 +483,8 @@
 
     g.errors = g.errors.filter(function(e){ return e && e.wrong && e.right; }).map(function(e){
       if(!e.file) e.file = '4';
+      if(!BOOKS[e.book]) e.book = 'SB';
+      if(LESSONS.indexOf(e.lesson) === -1) e.lesson = 'A';
       if(!e.why) e.why = '';
       if(!e.id) e.id = uid();
       if(typeof e.step !== 'number' || e.step < 0) e.step = 0;
@@ -504,10 +502,10 @@
     var now = Date.now();
     return {
       points: [
-        {file:'4', lesson:'A', name:'Past perfect continuous (narrative tenses)', status:'practicado', created:now, updated:now}
+        {book:'SB', file:'4', lesson:'A', name:'Past perfect continuous (narrative tenses)', status:'practicado', created:now, updated:now}
       ],
       errors: [
-        {file:'4', wrong:'When I arrived, they already checked in.',
+        {book:'SB', file:'4', lesson:'A', wrong:'When I arrived, they already checked in.',
          right:'When I arrived, they had already checked in.',
          why:'La acción anterior a otra pasada va en past perfect.',
          created:now, step:0, due:today() + ERR_INTERVALS[0]*DAY, reviews:0, misses:0}
@@ -531,14 +529,14 @@
 
     var gTpl = seedGrammarTemplates();
     var existingPoints = state.grammar.points.filter(function(p){ return p.file === '4'; })
-      .map(function(p){ return (p.lesson + '|' + p.name).toLowerCase(); });
+      .map(function(p){ return ((p.book || 'SB') + '|' + p.lesson + '|' + p.name).toLowerCase(); });
     var missingPoints = gTpl.points.filter(function(p){
-      return existingPoints.indexOf((p.lesson + '|' + p.name).toLowerCase()) === -1;
+      return existingPoints.indexOf((p.book + '|' + p.lesson + '|' + p.name).toLowerCase()) === -1;
     });
     var existingErrors = state.grammar.errors.filter(function(e){ return e.file === '4'; })
-      .map(function(e){ return e.wrong.toLowerCase(); });
+      .map(function(e){ return ((e.book || 'SB') + '|' + (e.lesson || 'A') + '|' + e.wrong).toLowerCase(); });
     var missingErrors = gTpl.errors.filter(function(e){
-      return existingErrors.indexOf(e.wrong.toLowerCase()) === -1;
+      return existingErrors.indexOf((e.book + '|' + e.lesson + '|' + e.wrong).toLowerCase()) === -1;
     });
 
     state.book = 'SB';
@@ -837,19 +835,20 @@
 
   function renderGrammar(){
     var file = state.file;
-    var pts = state.grammar.points.filter(function(p){ return p.file === file; });
-    var errs = state.grammar.errors.filter(function(e){ return e.file === file; });
+    var wholePts = state.grammar.points.filter(function(p){ return p.file === file; });
+    var wholeErrs = state.grammar.errors.filter(function(e){ return e.file === file; });
+
+    // tablero actual: Libro + File + lección
+    var pts = wholePts.filter(function(p){ return (p.book || 'SB') === state.book && p.lesson === state.lesson; });
+    var errs = wholeErrs.filter(function(e){ return (e.book || 'SB') === state.book && (e.lesson || 'A') === state.lesson; });
 
     var gPoints = $('#gPoints');
     gPoints.innerHTML = '';
     if(!pts.length){
-      gPoints.append(el('div', {class:'empty', text:'Añade los puntos de gramática del Grammar Bank de cada lección (A · B · C). Cada uno avanza: Visto → Practicado → Producido → Repasado.'}));
+      gPoints.append(el('div', {class:'empty', text:'Añade aquí los puntos del Grammar Bank de esta unidad (Libro · File · Lección). Cada uno avanza: Visto → Practicado → Producido → Repasado.'}));
     }else{
-      pts.slice().sort(function(a,b){
-        var la = LESSONS.indexOf(a.lesson), lb = LESSONS.indexOf(b.lesson);
-        if(la !== lb) return la - lb;
-        return (a.created||0) - (b.created||0);
-      }).forEach(function(p){ gPoints.append(pointEl(p)); });
+      pts.slice().sort(function(a,b){ return (a.created||0) - (b.created||0); })
+        .forEach(function(p){ gPoints.append(pointEl(p)); });
     }
     var pc = document.querySelector('[data-gcount="points"]');
     if(pc) pc.textContent = pts.length;
@@ -857,26 +856,27 @@
     var gErrors = $('#gErrors');
     gErrors.innerHTML = '';
     if(!errs.length){
-      gErrors.append(el('div', {class:'empty', text:'Anota tus fallos reales: lo que escribiste o dijiste, lo correcto y por qué. Cada uno entra en repaso a los 1, 3, 7, 14 y 30 días.'}));
+      gErrors.append(el('div', {class:'empty', text:'Anota aquí tus fallos reales de esta unidad: lo que escribiste o dijiste, lo correcto y por qué. Cada uno entra en repaso a los 1, 3, 7, 14 y 30 días.'}));
     }else{
       errs.slice().sort(function(a,b){ return (a.due||0) - (b.due||0); })
         .forEach(function(e){ gErrors.append(errEl(e)); });
     }
 
-    var dueToday = errs.filter(function(e){ return (e.due || 0) <= today(); });
-    var produced = pts.filter(function(p){ return p.status === 'producido' || p.status === 'repasado'; }).length;
+    var dueToday = wholeErrs.filter(function(e){ return (e.due || 0) <= today(); });
+    var produced = wholePts.filter(function(p){ return p.status === 'producido' || p.status === 'repasado'; }).length;
 
     var gfl = $('#gFileLabel');
-    if(gfl) gfl.textContent = file;
+    if(gfl) gfl.textContent = BOOKS[state.book] + ' · File ' + file + ' · Lección ' + state.lesson;
 
     var cp = $('#gChipPoints');
     if(cp){
-      cp.innerHTML = 'Producidos <b>' + produced + '/' + pts.length + '</b>';
-      cp.title = 'Puntos del checklist del File ' + file + ' marcados como Producido o Repasado / total.';
+      cp.innerHTML = 'Producidos <b>' + produced + '/' + wholePts.length + '</b>';
+      cp.title = 'Puntos del checklist del File ' + file + ' completo (todos los libros y lecciones) marcados como Producido o Repasado / total.';
     }
     var cd = $('#gChipDue');
     if(cd){
       cd.innerHTML = 'Errores para hoy <b>' + dueToday.length + '</b>';
+      cd.title = 'Errores del File ' + file + ' completo (todos los libros y lecciones) a los que les toca repaso hoy.';
       cd.classList.toggle('warn', dueToday.length > 0);
     }
     var rb = $('#reviewErrorsBtn');
@@ -887,18 +887,19 @@
   }
 
   function addPoint(){
-    var nameEl = $('#pointName'), lessonEl = $('#pointLesson');
+    var nameEl = $('#pointName');
     var name = (nameEl.value || '').trim();
     if(!name){ nameEl.focus(); toast('Escribe el nombre del punto de gramática'); return; }
 
     var dup = state.grammar.points.filter(function(p){
-      return p.file === state.file && p.lesson === lessonEl.value && p.name.toLowerCase() === name.toLowerCase();
+      return (p.book || 'SB') === state.book && p.file === state.file && p.lesson === state.lesson &&
+             p.name.toLowerCase() === name.toLowerCase();
     })[0];
-    if(dup){ toast('Ese punto ya está en la lección ' + dup.lesson); return; }
+    if(dup){ toast('Ese punto ya está en esta unidad (' + BOOKS[state.book] + ' · ' + state.file + state.lesson + ')'); return; }
 
     snapshot();
     var now = Date.now();
-    state.grammar.points.push({id:uid(), file:state.file, lesson:lessonEl.value, name:name,
+    state.grammar.points.push({id:uid(), book:state.book, file:state.file, lesson:state.lesson, name:name,
                                status:'visto', created:now, updated:now});
     save();
     nameEl.value = '';
@@ -934,7 +935,8 @@
     }
     snapshot();
     var now = Date.now();
-    state.grammar.errors.push({id:uid(), file:state.file, wrong:w, right:r, why:y,
+    state.grammar.errors.push({id:uid(), book:state.book, file:state.file, lesson:state.lesson,
+                               wrong:w, right:r, why:y,
                                created:now, step:0, due:today() + ERR_INTERVALS[0]*DAY, reviews:0, misses:0});
     save();
     wrong.value = ''; right.value = ''; why.value = '';
