@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Triaje de vocabulario · AEF 4</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c3aed'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='4' opacity='.9'/%3E%3Cpath d='M26 28 L34 21 L34 43' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M27 43 H41' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f5f6f8; --panel:#eef1f6; --card:#ffffff; --ink:#0f172a; --muted:#64748b;
+    --line:#e2e8f0; --active:#16a34a; --passive:#2563eb; --discard:#94a3b8;
+    --inbox:#7c3aed; --warn:#d97706; --danger:#dc2626; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg); color:var(--ink); min-height:100vh; display:flex; flex-direction:column;
+    font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;cursor:pointer}
+  input,textarea,select{font:inherit;color:inherit}
+
+  /* ---------- cabecera ---------- */
+  .bar{padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .brand{display:flex;gap:10px;align-items:center;min-width:220px}
+  .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;display:grid;place-items:center;font-weight:700}
+  h1{font-size:15px;margin:0;letter-spacing:.2px}
+  .sub{margin:0;font-size:12px;color:var(--muted)}
+  .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .field{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+  select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink)}
+
+  .timer{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:10px;padding:2px 4px;background:#fbfcfe}
+  .timer.running{border-color:var(--active);box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+  .timer.done{border-color:var(--danger);box-shadow:0 0 0 3px rgba(220,38,38,.15)}
+  .timer button{border:0;background:transparent;padding:5px 7px;border-radius:7px;color:var(--muted)}
+  .timer button:hover{background:#eef1f6;color:var(--ink)}
+  #timerText{font-variant-numeric:tabular-nums;font-weight:650;font-size:14px;min-width:52px;text-align:center}
+
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:12px;padding:5px 9px;border-radius:999px;background:#f1f4f9;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .chip b{color:var(--ink);font-weight:650}
+  .chip.warn{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+  .chip.warn b{color:#9a3412}
+
+  /* ---------- barra de añadir ---------- */
+  .addbar{padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fbfcfe}
+  .seg button{border:0;background:transparent;padding:7px 11px;font-size:12px;font-weight:600;color:var(--muted)}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on{background:#0f172a;color:#fff}
+  #wordInput{flex:1;min-width:220px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:#fff}
+  #wordInput:focus,#search:focus{outline:0;border-color:var(--passive);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  #addBtn{border:0;background:#0f172a;color:#fff;border-radius:9px;padding:9px 16px;font-weight:600}
+  #addBtn:hover{background:#1e293b}
+  #search{border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:#fff;width:180px}
+
+  /* ---------- aviso ---------- */
+  .intro{margin:10px 16px 0;padding:9px 12px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+  .intro[hidden]{display:none}
+  .intro button{border:0;background:#3730a3;color:#fff;border-radius:7px;padding:4px 10px;font-size:12px}
+
+  /* ---------- tablero ---------- */
+  .board{flex:1;min-height:0;display:grid;grid-template-columns:.85fr 1fr 1fr 1fr;gap:12px;padding:12px 16px 0}
+  .col{display:flex;flex-direction:column;min-height:0;background:rgba(255,255,255,.6);border:1px solid var(--line);border-top:3px solid var(--line);border-radius:var(--radius)}
+  .col[data-pile="inbox"]{border-top-color:var(--inbox)}
+  .col[data-pile="active"]{border-top-color:var(--active)}
+  .col[data-pile="passive"]{border-top-color:var(--passive)}
+  .col[data-pile="discard"]{border-top-color:var(--discard)}
+  .col.over{background:#e9eefb;border-color:#bfdbfe}
+  .col-head{padding:9px 12px 7px;display:flex;align-items:baseline;gap:8px;border-bottom:1px solid var(--line)}
+  .col-head h2{font-size:13px;margin:0;letter-spacing:.2px}
+  .col-head .desc{font-size:11px;color:var(--muted);margin-right:auto}
+  .col-head .n{font-size:11px;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+  .col-head .n.hot{color:#9a3412;background:#fff7ed;border-color:#fed7aa}
+  .col-body{flex:1;min-height:60px;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:8px}
+  .empty{font-size:12px;color:#94a3b8;text-align:center;padding:14px 8px;border:1px dashed var(--line);border-radius:9px;line-height:1.4}
+
+  /* ---------- tarjetas ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:9px;padding:8px 9px;box-shadow:0 1px 2px rgba(15,23,42,.04);cursor:grab}
+  .card.pile-inbox{border-left-color:var(--inbox)}
+  .card.pile-active{border-left-color:var(--active)}
+  .card.pile-passive{border-left-color:var(--passive)}
+  .card.pile-discard{border-left-color:var(--discard)}
+  .card.sel{outline:2px solid var(--passive);outline-offset:1px}
+  .card.drag{opacity:.45}
+  .card-top{display:flex;align-items:flex-start;gap:6px}
+  .word{flex:1;font-weight:600;font-size:14px;word-break:break-word;line-height:1.3}
+  .badge{font-size:10px;font-weight:700;letter-spacing:.4px;padding:1px 5px;border-radius:5px;background:#f1f5f9;color:#475569;flex:none}
+  .badge.VB{background:#ecfdf5;color:#047857}
+  .badge.R{background:#eff6ff;color:#1d4ed8}
+  .badge.L{background:#fdf4ff;color:#a21caf}
+  .x{border:0;background:transparent;color:#cbd5e1;font-size:16px;line-height:1;padding:0 2px;border-radius:5px;flex:none}
+  .x:hover{background:#fee2e2;color:var(--danger)}
+  .inp{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:7px;padding:5px 7px;font-size:12px;background:#fbfcfe;resize:none}
+  .inp:focus{outline:0;border-color:var(--active);box-shadow:0 0 0 3px rgba(22,163,74,.10);background:#fff}
+  .hint{font-size:10px;color:#94a3b8;margin-top:5px}
+  .col-note{font-size:11.5px;line-height:1.4;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:8px;padding:6px 8px}
+  .ico-help{border:1px solid var(--line);background:#fff;color:var(--muted);width:18px;height:18px;border-radius:50%;font-size:11px;font-weight:700;line-height:1;display:inline-grid;place-items:center;padding:0;flex:none}
+  .ico-help:hover{background:#f1f5f9;color:var(--ink);border-color:#cbd5e1}
+
+  /* ---------- pie ---------- */
+  .foot{padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:600;color:#334155}
+  .btn:hover{background:#f8fafc;border-color:#cbd5e1}
+  .btn.primary{background:#0f172a;color:#fff;border-color:#0f172a}
+  .btn.primary:hover{background:#1e293b}
+  .btn.danger{color:var(--danger);border-color:#fecaca;background:#fff}
+  .btn.danger:hover{background:#fef2f2}
+  .keys{margin-left:auto;font-size:11px;color:#94a3b8;display:flex;gap:10px;flex-wrap:wrap}
+  kbd{font:inherit;font-size:10px;background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px}
+
+  /* ---------- modal ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+  .overlay[hidden]{display:none}
+  .modal{background:#fff;border-radius:14px;width:min(560px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(15,23,42,.25);overflow:hidden}
+  .modal header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .modal header h2{font-size:15px;margin:0}
+  .modal .icon{border:0;background:transparent;font-size:20px;color:var(--muted);line-height:1;padding:0 4px;border-radius:6px}
+  .modal .icon:hover{background:#f1f5f9}
+  .modal .body{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+  .modal .foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+  .radio{display:flex;gap:8px;align-items:center;padding:9px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:13px}
+  .radio:has(input:checked){border-color:var(--passive);background:#f5f8ff}
+  .radio input{accent-color:#2563eb}
+  .note{font-size:12px;color:var(--muted);line-height:1.5}
+  .rules{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:9px;font-size:13px;line-height:1.5}
+  .rules li::marker{color:var(--muted);font-weight:700}
+  .rules b{color:var(--ink)}
+  .rules .why{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+  .rules-legend{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe;font-size:12px;line-height:1.45;display:flex;flex-direction:column;gap:4px;color:var(--ink)}
+  .rules-legend b{font-size:12px}
+  .rules-legend .why{display:block;color:var(--muted)}
+
+  .review-card{border:1px solid var(--line);border-radius:12px;padding:26px 18px;text-align:center;background:#fbfcfe;min-height:120px;display:grid;place-items:center}
+  .review-word{font-size:22px;font-weight:650;word-break:break-word}
+  .review-meta{font-size:11px;color:var(--muted);margin-top:8px}
+  .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .btn.ok{color:#065f46;border-color:#a7f3d0;background:#ecfdf5}
+  .btn.ok:hover{background:#d1fae5}
+  .btn.no{color:#9a3412;border-color:#fed7aa;background:#fff7ed}
+  .btn.no:hover{background:#ffedd5}
+
+  /* ---------- toast ---------- */
+  .toast{position:fixed;left:50%;bottom:76px;transform:translate(-50%,20px);background:#0f172a;color:#fff;padding:9px 15px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.18s;z-index:80;box-shadow:0 8px 24px rgba(15,23,42,.25)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:1099px){
+    .board{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(230px,1fr);overflow:auto;padding-bottom:8px}
+    .keys{display:none}
+  }
+  @media (max-width:719px){
+    .board{grid-template-columns:1fr}
+    #search{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">
+    <div class="logo">①</div>
+    <div>
+      <h1>Triaje de vocabulario</h1>
+      <p class="sub">20 minutos · máx. 15 activos · por File</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <label class="field">Libro
+      <select id="bookSel">
+        <option value="SB">Student Book</option>
+        <option value="WB">Workbook</option>
+      </select>
+    </label>
+
+    <label class="field">File
+      <select id="fileSel"></select>
+    </label>
+
+    <label class="field">Lección
+      <select id="lessonSel">
+        <option value="A">A</option>
+        <option value="B">B</option>
+        <option value="C">C</option>
+      </select>
+    </label>
+
+    <div class="timer" id="timerBox">
+      <button id="timerToggle" title="Empezar / pausar">▶</button>
+      <span id="timerText">20:00</span>
+      <button id="timerReset" title="Reiniciar">↺</button>
+    </div>
+
+    <div class="chips">
+      <span class="chip" id="chipTriaged">Triados <b>0/0</b></span>
+      <span class="chip" id="chipActive">Activos <b>0/15</b></span>
+      <span class="chip" id="chipSaved" title="Copia de seguridad">• sin guardar</span>
+    </div>
+  </div>
+</header>
+
+<div class="addbar">
+  <div class="seg" id="originSeg">
+    <button data-origin="VB" title="Vocabulary Bank">VB</button>
+    <button data-origin="R" title="Reading">R</button>
+    <button data-origin="L" title="Listening">L</button>
+  </div>
+  <input id="wordInput" autocomplete="off" placeholder="Escribe o pega una palabra / expresión y pulsa Enter…">
+  <button id="addBtn">Añadir</button>
+  <input id="search" autocomplete="off" placeholder="Buscar…">
+</div>
+
+<div class="intro" id="intro" hidden>
+  <span><b>Durante el File:</b> captura en Inbox sin clasificar (pulsa <b>?</b> en la columna Inbox para las reglas). Estos 3 ejemplos son solo de muestra: bórralos cuando quieras. El navegador puede no recordar la sesión al recargar: usa <b>Guardar copia</b> antes de cerrar.</span>
+  <button id="introClose">Entendido</button>
+</div>
+
+<main class="board" id="board">
+  <section class="col" data-pile="inbox">
+    <div class="col-head"><h2>Inbox</h2><span class="desc">captura durante el File</span><button class="ico-help" id="rulesBtn" title="Reglas de captura" aria-label="Reglas de captura">?</button><span class="n" data-count="inbox" title="Máximo recomendado: 40 en Inbox">0</span></div>
+    <div class="col-body" data-drop="inbox"></div>
+  </section>
+  <section class="col" data-pile="active">
+    <div class="col-head"><h2>① Activo</h2><span class="desc">lo produzco yo</span><span class="n" data-count="active">0</span></div>
+    <div class="col-body" data-drop="active"></div>
+  </section>
+  <section class="col" data-pile="passive">
+    <div class="col-head"><h2>② Pasivo</h2><span class="desc">solo reconocer</span><span class="n" data-count="passive">0</span></div>
+    <div class="col-body" data-drop="passive"></div>
+  </section>
+  <section class="col" data-pile="discard">
+    <div class="col-head"><h2>③ Descartar</h2><span class="desc">fuera sin culpa</span><span class="n" data-count="discard">0</span></div>
+    <div class="col-body" data-drop="discard"></div>
+  </section>
+</main>
+
+<div class="foot">
+  <button class="btn primary" id="exportBtn">Exportar a Anki</button>
+  <button class="btn" id="reviewBtn">Repaso pasivo (5 min)</button>
+  <button class="btn" id="undoBtn">Deshacer</button>
+  <button class="btn" id="saveBtn">Guardar copia</button>
+  <button class="btn" id="openBtn">Abrir copia</button>
+  <input type="file" id="fileInput" accept="application/json,.json" hidden>
+  <button class="btn danger" id="wipeBtn">Vaciar este File</button>
+  <button class="btn" id="restoreBtn" title="Vuelve a poner las 3 tarjetas de ejemplo en el File 4">Restaurar ejemplos</button>
+  <div class="keys">
+    <span><kbd>1</kbd> activo</span><span><kbd>2</kbd> pasivo</span><span><kbd>3</kbd> descartar</span>
+    <span><kbd>Supr</kbd> quitar</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer</span>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <header><h2 id="mTitle">Título</h2><button class="icon" id="mClose" aria-label="Cerrar">×</button></header>
+    <div class="body" id="mBody"></div>
+    <div class="foot" id="mFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var LS_KEY = 'triaje-vocab-aef4-v1';
+  var PILES = ['inbox','active','passive','discard'];
+  var PILE_META = {
+    inbox:   {label:'Inbox',       desc:'sin clasificar'},
+    active:  {label:'① Activo',    desc:'lo produzco yo'},
+    passive: {label:'② Pasivo',    desc:'solo reconocer'},
+    discard: {label:'③ Descartar', desc:'fuera sin culpa'}
+  };
+  var ORIGINS = {VB:'Vocabulary Bank', R:'Reading', L:'Listening'};
+  var BOOKS = {SB:'Student Book', WB:'Workbook'};
+  var LESSONS = ['A','B','C'];
+  var ACTIVE_CAP = 15;
+  var CAPTURE_CAP = 40;
+  var SESSION_MS = 20*60*1000;
+
+  var $ = function(sel){ return document.querySelector(sel); };
+
+  var state = load();
+  var undoStack = [];
+  var selectedId = null;
+  var dirty = true;
+  var timerRemaining = SESSION_MS;
+  var timerRunning = false;
+  var timerHandle = null;
+  var reviewHandle = null;
+
+  /* ---------------- persistencia ---------------- */
+
+  function uid(){
+    return Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  }
+
+  function normalizeCard(c){
+    if(PILES.indexOf(c.pile) === -1) c.pile = 'inbox';
+    if(!BOOKS[c.book]) c.book = 'SB';
+    if(!c.file) c.file = '4';
+    if(LESSONS.indexOf(c.lesson) === -1) c.lesson = 'A';
+    if(!c.sentence) c.sentence = '';
+    if(!c.meaning) c.meaning = '';
+    if(!c.id) c.id = uid();
+    return c;
+  }
+
+  function seedTemplates(){
+    return [
+      {book:'SB', file:'4', lesson:'A', word:'nowhere in sight', origin:'R', pile:'active',
+       sentence:'When I got to the check-in desk, they were nowhere in sight.',
+       meaning:'en ningún lado / sin rastro'},
+      {book:'SB', file:'4', lesson:'A', word:'long-term parking lot', origin:'R', pile:'passive',
+       sentence:'', meaning:''},
+      {book:'SB', file:'4', lesson:'A', word:'understanding (staff)', origin:'R', pile:'discard',
+       sentence:'', meaning:''}
+    ];
+  }
+
+  function seedCards(){
+    var now = Date.now();
+    return seedTemplates().map(function(base){
+      var c = Object.assign({}, base);
+      c.id = uid();
+      c.created = now;
+      return c;
+    });
+  }
+
+  function restoreExamples(){
+    var existing = state.cards.filter(function(c){ return c.file === '4'; })
+      .map(function(c){ return c.word.toLowerCase(); });
+    var missing = seedTemplates().filter(function(c){
+      return existing.indexOf(c.word.toLowerCase()) === -1;
+    });
+
+    state.book = 'SB';
+    state.file = '4';
+    state.lesson = 'A';
+    bookSel.value = 'SB';
+    fileSel.value = '4';
+    lessonSel.value = 'A';
+
+    if(!missing.length){
+      selectedId = null;
+      render();
+      toast('Los ejemplos ya están en el File 4');
+      return;
+    }
+
+    snapshot();
+    var now = Date.now();
+    missing.forEach(function(base){
+      var c = Object.assign({}, base);
+      c.id = uid();
+      c.created = now;
+      state.cards.push(c);
+    });
+    selectedId = null;
+    save();
+    render();
+    toast(missing.length === 3 ? 'Ejemplos restaurados en el File 4'
+                               : 'Añadidos ' + missing.length + ' de los 3 ejemplos');
+  }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(LS_KEY);
+      if(raw){
+        var parsed = JSON.parse(raw);
+        if(parsed && Array.isArray(parsed.cards)){
+          if(!parsed.file) parsed.file = '4';
+          if(!parsed.origin) parsed.origin = 'R';
+          if(!BOOKS[parsed.book]) parsed.book = 'SB';
+          if(LESSONS.indexOf(parsed.lesson) === -1) parsed.lesson = 'A';
+          parsed.cards.forEach(function(c){ normalizeCard(c); });
+          return parsed;
+        }
+      }
+    }catch(e){ /* datos corruptos: empezamos de cero */ }
+    var fresh = {book:'SB', file:'4', lesson:'A', origin:'R', intro:true, cards:seedCards()};
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(fresh)); }catch(e){}
+    return fresh;
+  }
+
+  function save(track){
+    if(track !== false){
+      dirty = true;
+      paintSaved();
+    }
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  function paintSaved(){
+    var chip = $('#chipSaved');
+    if(!chip) return;
+    chip.textContent = dirty ? '• sin guardar' : '✓ copia guardada';
+    chip.classList.toggle('warn', dirty);
+  }
+
+  function downloadBackup(){
+    var payload = {app:'triaje-vocab', version:1, exportedAt:new Date().toISOString(), state:state};
+    var blob = new Blob([JSON.stringify(payload, null, 1)], {type:'application/json'});
+    var a = el('a', {href:URL.createObjectURL(blob), download:'triaje-copia.json'});
+    document.body.append(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+    dirty = false;
+    paintSaved();
+    toast('Copia guardada en Descargas');
+  }
+
+  function importBackup(file){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var raw;
+      try{ raw = JSON.parse(reader.result); }catch(e){ toast('Esa copia no se puede leer'); return; }
+      var incoming = (raw && raw.state) ? raw.state : raw;
+      if(!incoming || !Array.isArray(incoming.cards)){ toast('El archivo no tiene el formato de copia'); return; }
+      if(!window.confirm('¿Reemplazar la sesión actual por la copia (' + incoming.cards.length + ' tarjetas)?')) return;
+
+      snapshot();
+      incoming.cards.forEach(function(c){ normalizeCard(c); });
+      state.cards = incoming.cards;
+      if(incoming.file) state.file = incoming.file;
+      state.book = BOOKS[incoming.book] ? incoming.book : 'SB';
+      state.lesson = LESSONS.indexOf(incoming.lesson) !== -1 ? incoming.lesson : 'A';
+      state.origin = incoming.origin || state.origin;
+      state.intro = false;
+      bookSel.value = state.book;
+      fileSel.value = state.file;
+      lessonSel.value = state.lesson;
+      paintOrigin();
+      selectedId = null;
+      save();
+      dirty = false;
+      paintSaved();
+      render();
+      toast('Copia cargada: ' + state.cards.length + ' tarjetas');
+    };
+    reader.onerror = function(){ toast('No pude leer el archivo'); };
+    reader.readAsText(file);
+  }
+
+  function snapshot(){
+    undoStack.push(JSON.stringify(state.cards));
+    if(undoStack.length > 50) undoStack.shift();
+  }
+
+  /* ---------------- utilidades ---------------- */
+
+  function el(tag, attrs, kids){
+    var n = document.createElement(tag);
+    attrs = attrs || {};
+    Object.keys(attrs).forEach(function(k){
+      var v = attrs[k];
+      if(k === 'class') n.className = v;
+      else if(k === 'text') n.textContent = v;
+      else if(k.indexOf('on') === 0) n[k] = v;
+      else n.setAttribute(k, v);
+    });
+    (kids || []).forEach(function(kid){
+      if(kid === null || kid === undefined) return;
+      n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    });
+    return n;
+  }
+
+  var toastEl = $('#toast'), toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
+  }
+
+  function byId(id){
+    for(var i=0;i<state.cards.length;i++) if(state.cards[i].id === id) return state.cards[i];
+    return null;
+  }
+
+  function fileCards(){
+    return state.cards.filter(function(c){ return c.file === state.file; });
+  }
+
+  function currentCards(){
+    return fileCards().filter(function(c){
+      return c.book === state.book && c.lesson === state.lesson;
+    });
+  }
+
+  /* ---------------- render ---------------- */
+
+  function matches(c, q){
+    if(!q) return true;
+    var hay = (c.word + ' ' + (c.sentence||'') + ' ' + (c.meaning||'')).toLowerCase();
+    return hay.indexOf(q) !== -1;
+  }
+
+  function render(){
+    var q = ($('#search').value || '').trim().toLowerCase();
+    var cards = currentCards();      // tablero actual: libro + File + lección
+    var whole = fileCards();         // el File completo (todos los libros y lecciones)
+
+    var inboxInFile = whole.filter(function(c){ return c.pile === 'inbox'; }).length;
+    var activeInFile = whole.filter(function(c){ return c.pile === 'active'; }).length;
+    var inboxHot = inboxInFile > CAPTURE_CAP;
+
+    PILES.forEach(function(pile){
+      var body = document.querySelector('[data-drop="' + pile + '"]');
+      body.innerHTML = '';
+      var all = cards.filter(function(c){ return c.pile === pile; });
+      var list = all.filter(function(c){ return matches(c, q); });
+
+      if(pile === 'inbox' && inboxHot){
+        body.append(el('div', {class:'col-note', text:'El File ' + state.file + ' tiene ' + inboxInFile + ' en Inbox entre libros y lecciones (máx. recomendado ' + CAPTURE_CAP + '). Para de capturar y tria lo que hay.'}));
+      }
+
+      if(!list.length){
+        var msg = q ? 'Sin coincidencias aquí.' :
+          (pile === 'inbox' ? 'Captura aquí lo que te llame la atención mientras estudias el File. Déjalo en Inbox: clasificar (1 · 2 · 3) es para el triaje final.' :
+           pile === 'active' ? 'Las palabras que querrías usar tú. Máximo 15.' :
+           pile === 'passive' ? 'Las que reconoces pero no producirías. Para el repaso de 5 min.' :
+           'Raras, de registro raro o que no volverás a ver. Aquí no pasa nada.');
+        body.append(el('div', {class:'empty', text:msg}));
+      }else{
+        list.forEach(function(c){ body.append(cardEl(c)); });
+      }
+
+      var counter = document.querySelector('[data-count="' + pile + '"]');
+      counter.textContent = all.length;
+      var hot = (pile === 'active' && activeInFile > ACTIVE_CAP) || (pile === 'inbox' && inboxHot);
+      counter.classList.toggle('hot', hot);
+      if(pile === 'inbox') counter.title = 'En el File ' + state.file + ': ' + inboxInFile + ' en Inbox (máx. recomendado ' + CAPTURE_CAP + ')';
+      else if(pile === 'active') counter.title = 'En el File ' + state.file + ': ' + activeInFile + ' activos (máx. recomendado ' + ACTIVE_CAP + ')';
+    });
+
+    var triaged = whole.filter(function(c){ return c.pile !== 'inbox'; }).length;
+    $('#chipTriaged').innerHTML = 'Triados <b>' + triaged + '/' + whole.length + '</b>';
+    $('#chipTriaged').title = 'Triados = tarjetas ya clasificadas (fuera de Inbox) / total de tarjetas del File ' + state.file + ' completo (todos los libros y lecciones).';
+
+    var chip = $('#chipActive');
+    chip.innerHTML = 'Activos <b>' + activeInFile + '/' + ACTIVE_CAP + '</b>';
+    chip.classList.toggle('warn', activeInFile > ACTIVE_CAP);
+    chip.title = activeInFile > ACTIVE_CAP
+      ? 'El File ' + state.file + ' tiene ' + activeInFile + ' activos: estás tarjeteando de más.'
+      : 'Activos en el File ' + state.file + ' (todos los libros y lecciones)';
+  }
+
+  function cardEl(c){
+    var card = el('article', {class:'card pile-' + c.pile, draggable:'true', 'data-id':c.id});
+    if(c.id === selectedId) card.classList.add('sel');
+
+    var badge = el('span', {class:'badge ' + c.origin, text:c.origin, title:ORIGINS[c.origin] || ''});
+    var del = el('button', {class:'x', text:'×', title:'Quitar tarjeta'});
+    del.addEventListener('click', function(e){ e.stopPropagation(); removeCard(c.id); });
+
+    card.append(el('div', {class:'card-top'}, [
+      el('div', {class:'word', text:c.word}),
+      badge,
+      del
+    ]));
+
+    if(c.pile === 'active'){
+      var sentence = el('textarea', {class:'inp', rows:'2', placeholder:'Mi frase, con la expresión dentro…'});
+      sentence.value = c.sentence || '';
+      sentence.addEventListener('input', function(){ c.sentence = sentence.value; save(); });
+      sentence.addEventListener('click', function(e){ e.stopPropagation(); });
+      sentence.addEventListener('keydown', function(e){ e.stopPropagation(); });
+
+      var meaning = el('input', {class:'inp', placeholder:'Significado / traducción (opcional)'});
+      meaning.value = c.meaning || '';
+      meaning.addEventListener('input', function(){ c.meaning = meaning.value; save(); });
+      meaning.addEventListener('click', function(e){ e.stopPropagation(); });
+      meaning.addEventListener('keydown', function(e){ e.stopPropagation(); });
+
+      card.append(sentence, meaning);
+    }else if(c.pile === 'inbox'){
+      card.append(el('div', {class:'hint', text:'pulsa 1 · 2 · 3 para clasificar'}));
+    }
+
+    card.addEventListener('click', function(){ select(c.id); });
+    card.addEventListener('dragstart', function(e){
+      e.dataTransfer.setData('text/plain', c.id);
+      e.dataTransfer.effectAllowed = 'move';
+      card.classList.add('drag');
+    });
+    card.addEventListener('dragend', function(){ card.classList.remove('drag'); });
+
+    return card;
+  }
+
+  function select(id){
+    selectedId = id;
+    render();
+  }
+
+  /* ---------------- acciones ---------------- */
+
+  function addCard(){
+    var input = $('#wordInput');
+    var word = (input.value || '').trim();
+    if(!word){ input.focus(); return; }
+
+    var dup = currentCards().filter(function(c){
+      return c.word.toLowerCase() === word.toLowerCase();
+    })[0];
+    if(dup){ toast('Ya está en esta unidad (' + PILE_META[dup.pile].label + ')'); select(dup.id); input.select(); return; }
+
+    snapshot();
+    var card = {id:uid(), book:state.book, file:state.file, lesson:state.lesson, word:word,
+                origin:state.origin, pile:'inbox', sentence:'', meaning:'', created:Date.now()};
+    state.cards.push(card);
+    save();
+    input.value = '';
+    selectedId = card.id;
+    render();
+    input.focus();
+  }
+
+  function moveCard(id, pile){
+    var c = byId(id);
+    if(!c || c.pile === pile) return;
+    snapshot();
+    c.pile = pile;
+    save();
+    selectedId = id;
+    render();
+  }
+
+  function removeCard(id){
+    var c = byId(id);
+    if(!c) return;
+    snapshot();
+    state.cards = state.cards.filter(function(x){ return x.id !== id; });
+    if(selectedId === id) selectedId = null;
+    save();
+    render();
+    toast('Fuera — Ctrl+Z para recuperarla');
+  }
+
+  function undo(){
+    if(!undoStack.length){ toast('Nada que deshacer'); return; }
+    state.cards = JSON.parse(undoStack.pop());
+    save();
+    render();
+    toast('Deshecho');
+  }
+
+  /* ---------------- temporizador ---------------- */
+
+  function fmt(ms){
+    var s = Math.max(0, Math.ceil(ms/1000));
+    var m = Math.floor(s/60);
+    var r = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function paintTimer(){
+    $('#timerText').textContent = fmt(timerRemaining);
+    var box = $('#timerBox');
+    box.classList.toggle('running', timerRunning);
+    box.classList.toggle('done', timerRemaining <= 0);
+    $('#timerToggle').textContent = timerRunning ? '❚❚' : '▶';
+  }
+
+  function tickTimer(){
+    if(timerRemaining > 0){
+      timerRemaining -= 1000;
+      if(timerRemaining <= 0){
+        timerRemaining = 0;
+        stopTimer();
+        beep();
+        toast('⏰ 20 minutos. Para aquí, aunque queden palabras.');
+      }
+      paintTimer();
+    }
+  }
+
+  function startTimer(){
+    if(timerRemaining <= 0) timerRemaining = SESSION_MS;
+    if(timerRunning) return;
+    timerRunning = true;
+    timerHandle = setInterval(tickTimer, 1000);
+    paintTimer();
+  }
+
+  function stopTimer(){
+    timerRunning = false;
+    clearInterval(timerHandle);
+    paintTimer();
+  }
+
+  function beep(){
+    try{
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      var ctx = new Ctx();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 660;
+      gain.gain.value = 0.07;
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start();
+      setTimeout(function(){ osc.stop(); try{ ctx.close(); }catch(e){} }, 420);
+    }catch(e){}
+  }
+
+  /* ---------------- modal ---------------- */
+
+  function openModal(title){
+    $('#mTitle').textContent = title;
+    var body = $('#mBody'), foot = $('#mFoot');
+    body.innerHTML = ''; foot.innerHTML = '';
+    $('#overlay').hidden = false;
+    return {body:body, foot:foot};
+  }
+
+  function closeModal(){
+    $('#overlay').hidden = true;
+    clearInterval(reviewHandle);
+    reviewHandle = null;
+  }
+
+  /* ---------------- reglas ---------------- */
+
+  function openRules(){
+    var m = openModal('Reglas de captura (Inbox)');
+    var items = [
+      ['Durante el File, solo captura.',
+       'Deja esta pestaña abierta mientras estudias. Cuando aparezca una palabra que te llame la atención, escríbela y pulsa Enter: se queda en Inbox. No pulses 1 · 2 · 3 todavía.'],
+      ['Elige Libro, File y lección, y marca el origen.',
+       'Arriba: Student Book o Workbook, el File y la lección (A · B · C). El origen VB / R / L dice la sección: Vocabulary Bank, Reading o Listening.'],
+      ['Captura con criterio: solo lo que te tire.',
+       'Máximo ' + CAPTURE_CAP + ' por File. Si el contador de Inbox se pone naranja, para de capturar y tria lo que hay.'],
+      ['Antes de cerrar el navegador: Guardar copia.',
+       'El Inbox vive en la página. Si cierras sin copia, se pierde. El aviso «• sin guardar» te lo recuerda.'],
+      ['Al terminar el File: triaje de 20 min.',
+       'Clasifica con 1 · 2 · 3, escribe tu frase solo en las de ①, Exportar a Anki y Guardar copia.']
+    ];
+
+    var ol = el('ol', {class:'rules'});
+    items.forEach(function(it){
+      var li = el('li', {}, [
+        el('b', {text:it[0]}),
+        el('span', {class:'why', text:it[1]})
+      ]);
+      ol.append(li);
+    });
+
+    var legend = el('div', {class:'rules-legend'}, [
+      el('b', {text:'Qué significan los contadores de la cabecera'}),
+      el('span', {class:'why', text:'Triados x/y → x: tarjetas ya clasificadas (fuera de Inbox, es decir en ①, ② o ③). y: total de tarjetas del File seleccionado completo, sumando Student Book + Workbook y las lecciones A, B y C. «Triados 4/4» = el File tiene 4 tarjetas y las 4 ya están clasificadas.'}),
+      el('span', {class:'why', text:'Activos n/15 → tarjetas en ① Activo del File completo. Se pone naranja si pasas de 15.'}),
+      el('span', {class:'why', text:'• sin guardar / ✓ copia guardada → si hay cambios que aún no están en tu última copia .json.'})
+    ]);
+
+    m.body.append(
+      el('p', {class:'note', text:'Modo A: el Inbox es tu cajón de captura durante el File; la clasificación se hace de una vez al cerrarlo.'}),
+      ol,
+      legend
+    );
+    m.foot.append(el('button', {class:'btn primary', text:'Entendido', onclick:closeModal}));
+  }
+
+  /* ---------------- exportar ---------------- */
+
+  function csvCell(v){
+    return '"' + String(v).replace(/"/g, '""') + '"';
+  }
+
+  function blankOut(sentence, word){
+    try{
+      var escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      var re = new RegExp(escaped, 'gi');
+      var out = sentence.replace(re, '____');
+      return out === sentence ? sentence + '  (____)' : out;
+    }catch(e){
+      return sentence;
+    }
+  }
+
+  function cardTag(c){
+    return 'aef-' + String(c.book || 'SB').toLowerCase() + '-' + c.file + String(c.lesson || 'A').toLowerCase();
+  }
+
+  function buildRows(allFiles){
+    return state.cards
+      .filter(function(c){ return c.pile === 'active' && (allFiles || c.file === state.file); })
+      .map(function(c){
+        var front = (c.sentence || '').trim()
+          ? blankOut(c.sentence.trim(), c.word)
+          : '____  (' + c.word.length + ' letras)';
+        var back = c.word + (c.meaning ? ' — ' + c.meaning : '');
+        var tags = cardTag(c) + ' triaje';
+        return [front, back, tags].map(csvCell).join(',');
+      });
+  }
+
+  function openExport(){
+    var m = openModal('Exportar a Anki');
+    var rowsThis = buildRows(false).length;
+    var rowsAll = buildRows(true).length;
+
+    var thisLabel = el('label', {class:'radio'});
+    var thisInput = el('input', {type:'radio', name:'scope', value:'this'});
+    thisInput.checked = true;
+    thisLabel.append(thisInput, el('span', {text:'Solo este File, todas sus unidades (' + rowsThis + ' tarjetas)'}));
+
+    var allLabel = el('label', {class:'radio'});
+    var allInput = el('input', {type:'radio', name:'scope', value:'all'});
+    allLabel.append(allInput, el('span', {text:'Todos los Files (' + rowsAll + ' tarjetas)'}));
+
+    m.body.append(
+      el('p', {class:'note', text:'Se exportan solo las tarjetas de ① Activo. Cada fila: frente (tu frase con hueco), dorso (expresión + significado), etiquetas (p. ej. aef-sb-4a triaje).'}),
+      thisLabel,
+      allLabel,
+      el('p', {class:'note', text:'En Anki: Archivo → Importar, separador coma, 3 campos. Si alguna tarjeta no tiene frase, el frente sale como «____ (n letras)».'})
+    );
+
+    var download = el('button', {class:'btn primary', text:'Descargar .csv'});
+    download.addEventListener('click', function(){
+      var all = allInput.checked;
+      var rows = buildRows(all);
+      if(!rows.length){ toast('No hay tarjetas activas que exportar'); return; }
+      var blob = new Blob([rows.join('\r\n')], {type:'text/csv;charset=utf-8'});
+      var a = el('a', {href:URL.createObjectURL(blob), download:'triaje-file' + (all ? 'all' : state.file) + '.csv'});
+      document.body.append(a);
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+      toast('Exportadas ' + rows.length + ' tarjetas');
+      closeModal();
+    });
+
+    m.foot.append(el('button', {class:'btn', text:'Cerrar', onclick:closeModal}), download);
+  }
+
+  /* ---------------- repaso pasivo ---------------- */
+
+  function shuffle(arr){
+    for(var i = arr.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function openReview(){
+    var queue = shuffle(currentCards().filter(function(c){ return c.pile === 'passive'; }));
+    if(!queue.length){ toast('No hay tarjetas pasivas en este File'); return; }
+
+    var m = openModal('Repaso pasivo · 5 min');
+    var index = 0, known = 0, promoted = 0, left = 5*60;
+
+    var clock = el('div', {class:'chip', text:'05:00'});
+    var stage = el('div', {class:'review-card'});
+    var row = el('div', {class:'row'});
+    var progress = el('p', {class:'note', text:''});
+
+    m.body.append(clock, stage, row, progress);
+
+    reviewHandle = setInterval(function(){
+      left--;
+      clock.textContent = fmt(left*1000);
+      if(left <= 0) finish();
+    }, 1000);
+
+    function paint(){
+      if(index >= queue.length){ finish(); return; }
+      var c = queue[index];
+      stage.innerHTML = '';
+      stage.append(
+        el('div', {class:'review-word', text:c.word}),
+        el('div', {class:'review-meta', text:'Origen: ' + (ORIGINS[c.origin] || c.origin)})
+      );
+      progress.textContent = (index + 1) + ' / ' + queue.length + '  ·  sabidas ' + known + '  ·  promovidas ' + promoted;
+      row.innerHTML = '';
+
+      var ok = el('button', {class:'btn ok', text:'La sabía'});
+      ok.addEventListener('click', function(){ known++; index++; paint(); });
+
+      var no = el('button', {class:'btn no', text:'No la sabía → ①'});
+      no.addEventListener('click', function(){
+        snapshot();
+        c.pile = 'active';
+        save();
+        promoted++;
+        index++;
+        render();
+        paint();
+      });
+
+      row.append(ok, no);
+    }
+
+    function finish(){
+      clearInterval(reviewHandle);
+      reviewHandle = null;
+      row.innerHTML = '';
+      stage.innerHTML = '';
+      stage.append(
+        el('div', {class:'review-word', text:'Fin del repaso'}),
+        el('div', {class:'review-meta', text:'Repasadas ' + Math.min(index, queue.length) + ' · sabidas ' + known + ' · promovidas a ① ' + promoted})
+      );
+      progress.textContent = 'Las promovidas ya están en ①: escríbeles una frase antes de exportar.';
+      var close = el('button', {class:'btn primary', text:'Cerrar'});
+      close.addEventListener('click', closeModal);
+      row.append(close);
+    }
+
+    paint();
+  }
+
+  /* ---------------- borrar ---------------- */
+
+  function wipe(){
+    var n = currentCards().length;
+    if(!n){ toast('Este File ya está vacío'); return; }
+    if(!window.confirm('¿Vaciar las ' + n + ' tarjetas del File ' + state.file + '? (puedes deshacerlo con Ctrl+Z)')) return;
+    snapshot();
+    state.cards = state.cards.filter(function(c){ return c.file !== state.file; });
+    selectedId = null;
+    save();
+    render();
+    toast('File ' + state.file + ' vaciado');
+  }
+
+  /* ---------------- eventos ---------------- */
+
+  var fileSel = $('#fileSel');
+  for(var f = 1; f <= 10; f++){
+    fileSel.append(el('option', {value:String(f), text:'File ' + f}));
+  }
+  fileSel.value = state.file;
+  fileSel.addEventListener('change', function(){
+    state.file = fileSel.value;
+    selectedId = null;
+    save(false);
+    render();
+  });
+
+  var bookSel = $('#bookSel');
+  var lessonSel = $('#lessonSel');
+  bookSel.value = state.book;
+  lessonSel.value = state.lesson;
+  bookSel.addEventListener('change', function(){
+    state.book = bookSel.value;
+    selectedId = null;
+    save(false);
+    render();
+  });
+  lessonSel.addEventListener('change', function(){
+    state.lesson = lessonSel.value;
+    selectedId = null;
+    save(false);
+    render();
+  });
+
+  var seg = $('#originSeg');
+  function paintOrigin(){
+    Array.prototype.forEach.call(seg.children, function(b){
+      b.classList.toggle('on', b.getAttribute('data-origin') === state.origin);
+    });
+  }
+  seg.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-origin]');
+    if(!b) return;
+    state.origin = b.getAttribute('data-origin');
+    save(false);
+    paintOrigin();
+    $('#wordInput').focus();
+  });
+  paintOrigin();
+
+  $('#addBtn').addEventListener('click', addCard);
+  $('#wordInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); addCard(); return; }
+    // con la caja vacía, 1/2/3 clasifican la tarjeta recién añadida sin soltar el foco
+    if((e.key === '1' || e.key === '2' || e.key === '3') && !$('#wordInput').value && selectedId){
+      e.preventDefault();
+      moveCard(selectedId, PILES[Number(e.key)]);
+    }
+  });
+
+  $('#search').addEventListener('input', render);
+
+  $('#timerToggle').addEventListener('click', function(){
+    if(timerRunning) stopTimer(); else startTimer();
+  });
+  $('#timerReset').addEventListener('click', function(){
+    stopTimer();
+    timerRemaining = SESSION_MS;
+    paintTimer();
+  });
+
+  $('#exportBtn').addEventListener('click', openExport);
+  $('#reviewBtn').addEventListener('click', openReview);
+  $('#undoBtn').addEventListener('click', undo);
+  $('#wipeBtn').addEventListener('click', wipe);
+  $('#restoreBtn').addEventListener('click', restoreExamples);
+  $('#rulesBtn').addEventListener('click', openRules);
+  $('#saveBtn').addEventListener('click', downloadBackup);
+  $('#openBtn').addEventListener('click', function(){ $('#fileInput').click(); });
+  $('#fileInput').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if(f) importBackup(f);
+    e.target.value = '';
+  });
+  $('#mClose').addEventListener('click', closeModal);
+  $('#overlay').addEventListener('click', function(e){ if(e.target === this) closeModal(); });
+
+  window.addEventListener('beforeunload', function(e){
+    if(dirty && state.cards.length){
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  var intro = $('#intro');
+  if(state.intro){ intro.hidden = false; }
+  $('#introClose').addEventListener('click', function(){
+    state.intro = false;
+    save();
+    intro.hidden = true;
+  });
+
+  // drag & drop
+  Array.prototype.forEach.call(document.querySelectorAll('[data-drop]'), function(zone){
+    zone.addEventListener('dragover', function(e){
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      zone.parentElement.classList.add('over');
+    });
+    zone.addEventListener('dragleave', function(e){
+      if(!zone.contains(e.relatedTarget)) zone.parentElement.classList.remove('over');
+    });
+    zone.addEventListener('drop', function(e){
+      e.preventDefault();
+      zone.parentElement.classList.remove('over');
+      var id = e.dataTransfer.getData('text/plain');
+      if(id) moveCard(id, zone.getAttribute('data-drop'));
+    });
+  });
+
+  // atajos
+  document.addEventListener('keydown', function(e){
+    var t = e.target;
+    var typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT');
+    var modalOpen = !$('#overlay').hidden;
+
+    if(e.key === 'Escape'){
+      if(modalOpen){ closeModal(); return; }
+      selectedId = null;
+      render();
+      return;
+    }
+    if(typing || modalOpen) return;
+
+    if(e.key === '1' || e.key === '2' || e.key === '3'){
+      if(!selectedId) return;
+      e.preventDefault();
+      moveCard(selectedId, PILES[Number(e.key)]);
+      return;
+    }
+    if(e.key === 'Delete' || e.key === 'Backspace'){
+      if(!selectedId) return;
+      e.preventDefault();
+      removeCard(selectedId);
+      return;
+    }
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){
+      e.preventDefault();
+      undo();
+      return;
+    }
+    if(e.key === '/'){
+      e.preventDefault();
+      $('#search').focus();
+    }
+  });
+
+  // arranque
+  paintTimer();
+  paintSaved();
+  render();
+})();
+</script>
+</body>
+</html>
