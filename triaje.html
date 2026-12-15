@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
   Listriaje · vocabulario y grammar
-  Código creado por DeepSeek (modelo DeepSeek V4.1 Flash) a partir de las instrucciones del autor.
-  Ideas, diseño, método y documentación: © 2026 NorvinR. Licencia MIT (ver LICENSE).
+  Idea original, concepto y diseño del producto © 2026 NorvinR.
+  Código generado con asistencia de DeepSeek V4.1 Flash 1214 (deepseek-flash). Licencia MIT (ver LICENSE).
 -->
 <html lang="es">
 <head>
@@ -116,7 +116,8 @@
   .btn.danger{color:var(--danger);border-color:#fecaca;background:#fff}
   .btn.danger:hover{background:#fef2f2}
   .keys{margin-left:auto;font-size:11px;color:#94a3b8;display:flex;gap:10px;flex-wrap:wrap}
-  .credit{font-size:11px;color:#94a3b8;white-space:nowrap}
+  .attribution{padding:7px 16px 10px;border-top:1px solid var(--line);background:rgba(255,255,255,.5);font-size:11px;line-height:1.5;color:#94a3b8}
+  .attribution p{margin:0}
   kbd{font:inherit;font-size:10px;background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px}
 
   /* ---------- modal ---------- */
@@ -222,7 +223,6 @@
   @media (max-width:1099px){
     .board{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(230px,1fr);overflow:auto;padding-bottom:8px}
     .keys{display:none}
-    .credit{margin-left:auto}
   }
   @media (max-width:900px){
     .gwrap{grid-template-columns:1fr}
@@ -386,8 +386,12 @@
     <span><kbd>1</kbd> activo</span><span><kbd>2</kbd> pasivo</span><span><kbd>3</kbd> descartar</span>
     <span><kbd>Supr</kbd> quitar</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer</span>
   </div>
-  <span class="credit" title="Listriaje · Código creado por DeepSeek · Ideas, diseño y método © 2026 NorvinR · Licencia MIT">Código: DeepSeek · Ideas © 2026 NorvinR · MIT</span>
 </div>
+
+<footer class="attribution">
+  <p>Listriaje · triaje de vocabulario y checklist de grammar · por File</p>
+  <p>Idea original, concepto y diseño del producto © 2026 NorvinR · Código generado con asistencia de DeepSeek V4.1 Flash 1214 (deepseek-flash) · Licencia MIT.</p>
+</footer>
 
 <div class="overlay" id="overlay" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">

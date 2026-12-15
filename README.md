@@ -390,12 +390,12 @@ No hay dependencias externas: CSS y JavaScript van embebidos en el mismo archivo
 
 ---
 
-## Licencia y créditos
+## Copyright, créditos y licencia
 
-- **Licencia**: MIT. Texto completo en [`LICENSE`](LICENSE).
-- **Código**: autoría de **DeepSeek** (modelo DeepSeek V4.1 Flash), que lo escribió a partir de las instrucciones, decisiones y revisiones del autor.
-- **Ideas, diseño, método y documentación**: © 2026 **NorvinR**. El concepto de Listriaje, el sistema de triaje (Inbox → ① Activo / ② Pasivo / ③ Descartar), el flujo de Grammar (checklist + registro de errores con repaso espaciado), la estructura, los textos y este manual son autoría del autor del proyecto.
-- **Favicon y logo**: la flor de lis de la app **Listraductor**, del mismo autor.
+- **Idea original, concepto y diseño del producto:** © 2026 NorvinR.
+- **Código:** generado con asistencia de DeepSeek V4.1 Flash 1214 (proveedor `deepseek`, ID de modelo `deepseek-flash`); publicado bajo la [Licencia MIT](LICENSE).
+- **Favicon y logo:** la flor de lis de la app Listraductor, del mismo autor.
+- **Sin dependencias de terceros:** CSS y JavaScript están embebidos en `triaje.html`.
 
 ---
 
