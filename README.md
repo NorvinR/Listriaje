@@ -1,8 +1,8 @@
-# Triaje de vocabulario
+# Listriaje
 
-Pantalla de triaje para decidir qué vocabulario de un curso merece tarjeta y cuál no, con una segunda pestaña de **Grammar** (checklist de puntos de gramática y registro de errores con repaso espaciado). Pensada para *American English File* (2.ª ed., Level 4), pero sirve para cualquier curso: las unidades se llaman simplemente **File 1–10**.
+**Listriaje** es una pantalla de triaje para decidir qué vocabulario de un curso merece tarjeta y cuál no, con una segunda pestaña de **Grammar** (checklist de puntos de gramática y registro de errores con repaso espaciado). Pensada para *American English File* (2.ª ed., Level 4), pero sirve para cualquier curso: las unidades se llaman simplemente **File 1–10**.
 
-Es un único archivo HTML autocontenido: **sin instalación, sin servidor, sin internet y sin cuentas**. Todo se guarda en el propio navegador.
+Es un único archivo HTML autocontenido: **sin instalación, sin servidor, sin internet y sin cuentas**. Todo se guarda en el propio navegador. Su favicon y su logo son la flor de lis de Listraductor (SVG embebido en el propio HTML).
 
 La app tiene dos pestañas arriba a la izquierda: **Vocabulario** y **Grammar**. Comparten el selector de File y la copia de seguridad (`Guardar copia` / `Abrir copia`); el resto de este documento se organiza en esas dos partes.
 
