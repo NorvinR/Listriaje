@@ -386,7 +386,16 @@ No hay dependencias externas: CSS y JavaScript van embebidos en el mismo archivo
 | «Vaciar este File» ha borrado algo que quería | Pulsa **Deshacer** (Ctrl+Z) inmediatamente; si ya cerraste, recupera desde tu última copia. |
 | El navegador pide confirmación al cerrar | Hay cambios sin guardar (`• sin guardar`). Guarda copia o acepta para salir. |
 | El botón **Repasar** de errores está desactivado | No hay errores que toquen hoy: se activa cuando alguno llega a su fecha `due` (y se ve «Toca repaso» en naranja). |
-| Cambio de File en Grammar y desaparecen puntos/errores | El checklist y el registro son por File: cambia el selector de File para ver los de otro. |
+| Cambio de Libro, File o Lección en Grammar y desaparecen puntos/errores | El checklist y el registro son por unidad (Libro · File · Lección): cambia los selectores de arriba para ver otra. |
+
+---
+
+## Licencia y créditos
+
+- **Licencia**: MIT. Texto completo en [`LICENSE`](LICENSE).
+- **Copyright**: © 2026 NorvinR.
+- **Código**: creado con **DeepSeek** (modelo DeepSeek V4.1 Flash) como asistente de IA, a partir de las instrucciones y decisiones del autor del proyecto.
+- **Favicon y logo**: la flor de lis de la app **Listraductor**.
 
 ---
 
@@ -396,5 +405,6 @@ No hay dependencias externas: CSS y JavaScript van embebidos en el mismo archivo
 triaje/
 ├── triaje.html        # la aplicación completa (un solo archivo)
 ├── PLAN-ESTUDIO.md    # plan de una sesión de estudio de 2 horas
-└── README.md          # este documento (manual de la app)
+├── README.md          # este documento (manual de la app)
+└── LICENSE            # licencia MIT
 ```

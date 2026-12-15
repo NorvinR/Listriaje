@@ -1,4 +1,9 @@
 <!doctype html>
+<!--
+  Listriaje · vocabulario y grammar
+  Copyright (c) 2026 NorvinR · Licencia MIT (ver LICENSE)
+  Código creado con DeepSeek (modelo DeepSeek V4.1 Flash) como asistente de IA.
+-->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -111,6 +116,7 @@
   .btn.danger{color:var(--danger);border-color:#fecaca;background:#fff}
   .btn.danger:hover{background:#fef2f2}
   .keys{margin-left:auto;font-size:11px;color:#94a3b8;display:flex;gap:10px;flex-wrap:wrap}
+  .credit{font-size:11px;color:#94a3b8;white-space:nowrap}
   kbd{font:inherit;font-size:10px;background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px}
 
   /* ---------- modal ---------- */
@@ -216,6 +222,7 @@
   @media (max-width:1099px){
     .board{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(230px,1fr);overflow:auto;padding-bottom:8px}
     .keys{display:none}
+    .credit{margin-left:auto}
   }
   @media (max-width:900px){
     .gwrap{grid-template-columns:1fr}
@@ -379,6 +386,7 @@
     <span><kbd>1</kbd> activo</span><span><kbd>2</kbd> pasivo</span><span><kbd>3</kbd> descartar</span>
     <span><kbd>Supr</kbd> quitar</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer</span>
   </div>
+  <span class="credit" title="Listriaje · Licencia MIT · Código creado con DeepSeek">MIT · Código creado con DeepSeek</span>
 </div>
 
 <div class="overlay" id="overlay" hidden>
