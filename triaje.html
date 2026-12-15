@@ -164,6 +164,7 @@
   .tabs button:hover{color:var(--ink);background:#f1f5f9}
   .tabs button.on{background:#0f172a;color:#fff}
   body.view-grammar .vocab-only, body.view-vocab .grammar-only{display:none !important}
+  body.view-grammar .vocab-dim{opacity:.38;filter:grayscale(1);cursor:default;transition:opacity .15s,filter .15s}
 
   .grammar{flex:1;min-height:0;overflow:auto;padding:0 16px 8px;display:flex;flex-direction:column;gap:10px}
   .gbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:12px}
@@ -277,15 +278,15 @@
       </select>
     </label>
 
-    <div class="timer vocab-only" id="timerBox">
+    <div class="timer vocab-dim" id="timerBox">
       <button id="timerToggle" title="Empezar / pausar">▶</button>
       <span id="timerText">20:00</span>
       <button id="timerReset" title="Reiniciar">↺</button>
     </div>
 
     <div class="chips">
-      <span class="chip vocab-only" id="chipTriaged">Triados <b>0/0</b></span>
-      <span class="chip vocab-only" id="chipActive">Activos <b>0/15</b></span>
+      <span class="chip vocab-dim" id="chipTriaged">Triados <b>0/0</b></span>
+      <span class="chip vocab-dim" id="chipActive">Activos <b>0/15</b></span>
       <span class="chip" id="chipSaved" title="Copia de seguridad">• sin guardar</span>
     </div>
   </div>
@@ -1068,6 +1069,12 @@
     Array.prototype.forEach.call($('#viewTabs').children, function(b){
       b.classList.toggle('on', b.getAttribute('data-view') === state.view);
     });
+    Array.prototype.forEach.call(document.querySelectorAll('.vocab-dim'), function(n){
+      n.setAttribute('aria-disabled', isG ? 'true' : 'false');
+      if(n.id === 'timerBox'){
+        n.title = isG ? 'El temporizador solo se usa en Vocabulario' : '';
+      }
+    });
   }
 
   function setView(v){
@@ -1531,9 +1538,11 @@
   $('#search').addEventListener('input', render);
 
   $('#timerToggle').addEventListener('click', function(){
+    if(state.view !== 'vocab') return;
     if(timerRunning) stopTimer(); else startTimer();
   });
   $('#timerReset').addEventListener('click', function(){
+    if(state.view !== 'vocab') return;
     stopTimer();
     timerRemaining = SESSION_MS;
     paintTimer();

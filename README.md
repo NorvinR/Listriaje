@@ -182,7 +182,7 @@ No duplica: solo añade los que falten. Si estás en otro libro, File o lección
 
 ## Grammar
 
-La pestaña **Grammar** (en la barra de pestañas bajo la cabecera, junto a *Vocabulario*) sirve para llevar el estudio de la gramática con el ciclo de 4 pasos. Usa los mismos selectores **Libro, File y Lección** que el vocabulario (el temporizador es solo de Vocabulario). La barra superior de Grammar indica la unidad activa: *Student Book · File 4 · Lección A*. Cada combinación **Libro · File · Lección** tiene su propio checklist y su propio registro de errores; los contadores **Producidos** y **Errores para hoy**, y el repaso de errores, se cuentan **por File completo** (todos los libros y lecciones), igual que en Vocabulario.
+La pestaña **Grammar** (en la barra de pestañas bajo la cabecera, junto a *Vocabulario*) sirve para llevar el estudio de la gramática con el ciclo de 4 pasos. Usa los mismos selectores **Libro, File y Lección** que el vocabulario. En Grammar, el temporizador y los chips **Triados** / **Activos** (que son de Vocabulario) se ven **atenuados** y no responden. La barra superior de Grammar indica la unidad activa: *Student Book · File 4 · Lección A*. Cada combinación **Libro · File · Lección** tiene su propio checklist y su propio registro de errores; los contadores **Producidos** y **Errores para hoy**, y el repaso de errores, se cuentan **por File completo** (todos los libros y lecciones), igual que en Vocabulario.
 
 ### Checklist de grammar
 
