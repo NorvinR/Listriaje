@@ -157,7 +157,8 @@
 
   /* ---------- pestañas y vista grammar ---------- */
   .bar-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-  .tabs{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fbfcfe;flex:none}
+  .tabbar{padding:10px 16px;background:var(--bg)}
+  .tabs{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fbfcfe;flex:none}
   .tabs button{border:0;background:transparent;padding:7px 12px;font-size:13px;font-weight:600;color:var(--muted)}
   .tabs button+button{border-left:1px solid var(--line)}
   .tabs button:hover{color:var(--ink);background:#f1f5f9}
@@ -254,10 +255,6 @@
         <p class="sub">Vocabulario y grammar, por File</p>
       </div>
     </div>
-    <div class="tabs" id="viewTabs" role="tablist">
-      <button type="button" data-view="vocab" class="on">Vocabulario</button>
-      <button type="button" data-view="grammar">Grammar</button>
-    </div>
   </div>
 
   <div class="controls">
@@ -293,6 +290,13 @@
     </div>
   </div>
 </header>
+
+<div class="tabbar">
+  <div class="tabs" id="viewTabs" role="tablist">
+    <button type="button" data-view="vocab" class="on">Vocabulario</button>
+    <button type="button" data-view="grammar">Grammar</button>
+  </div>
+</div>
 
 <div class="addbar vocab-only">
   <div class="seg" id="originSeg">

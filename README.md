@@ -4,7 +4,7 @@
 
 Es un único archivo HTML autocontenido: **sin instalación, sin servidor, sin internet y sin cuentas**. Todo se guarda en el propio navegador. Su favicon y su logo son la flor de lis de Listraductor (SVG embebido en el propio HTML).
 
-La app tiene dos pestañas arriba a la izquierda: **Vocabulario** y **Grammar**. Comparten el selector de File y la copia de seguridad (`Guardar copia` / `Abrir copia`); el resto de este documento se organiza en esas dos partes.
+La app tiene dos pestañas justo debajo de la cabecera: **Vocabulario** y **Grammar**. Comparten los selectores Libro/File/Lección y la copia de seguridad (`Guardar copia` / `Abrir copia`); el resto de este documento se organiza en esas dos partes.
 
 ---
 
@@ -182,7 +182,7 @@ No duplica: solo añade los que falten. Si estás en otro libro, File o lección
 
 ## Grammar
 
-La pestaña **Grammar** (arriba a la izquierda, junto a *Vocabulario*) sirve para llevar el estudio de la gramática con el ciclo de 4 pasos. Usa los mismos selectores **Libro, File y Lección** que el vocabulario (el temporizador es solo de Vocabulario). La barra superior de Grammar indica la unidad activa: *Student Book · File 4 · Lección A*. Cada combinación **Libro · File · Lección** tiene su propio checklist y su propio registro de errores; los contadores **Producidos** y **Errores para hoy**, y el repaso de errores, se cuentan **por File completo** (todos los libros y lecciones), igual que en Vocabulario.
+La pestaña **Grammar** (en la barra de pestañas bajo la cabecera, junto a *Vocabulario*) sirve para llevar el estudio de la gramática con el ciclo de 4 pasos. Usa los mismos selectores **Libro, File y Lección** que el vocabulario (el temporizador es solo de Vocabulario). La barra superior de Grammar indica la unidad activa: *Student Book · File 4 · Lección A*. Cada combinación **Libro · File · Lección** tiene su propio checklist y su propio registro de errores; los contadores **Producidos** y **Errores para hoy**, y el repaso de errores, se cuentan **por File completo** (todos los libros y lecciones), igual que en Vocabulario.
 
 ### Checklist de grammar
 
