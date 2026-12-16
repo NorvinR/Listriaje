@@ -31,7 +31,7 @@ Regla de oro: **si no la vas a volver a encontrar, no es vocabulario, es curiosi
 La cabecera tiene tres desplegables, en este orden:
 
 ```
-[Student Book ▾]    File [4 ▾]    [A ▾]
+Libro [Student Book ▾]    File [4 ▾]    Lección [A ▾]
 ```
 
 | Selector | Valores | Qué es |
@@ -58,13 +58,13 @@ El **Inbox** es el cajón de captura. Mientras estudias el File (lecciones, Prac
 4. **Escribe la palabra y pulsa Enter.** Se queda en **Inbox**. No pulses `1` · `2` · `3` todavía: clasificar es para el triaje final.
 5. **Captura con criterio**: solo lo que te llame la atención. Máximo **40 por File**; si el contador de Inbox se pone naranja, para de capturar y tria lo que hay.
 6. **Antes de cerrar el navegador: Guardar copia.** El aviso «• sin guardar» de la cabecera te lo recuerda.
-7. **Al terminar el File: sesión de triaje** (20 min, ver abajo): clasificar, frase en las de ①, Exportar a Anki y Guardar copia.
+7. **Tria cuando toque**: cuando el Inbox del File llegue a ~10–15 palabras (20 min, ver abajo) o al cerrar la lección. Clasificar, frase en las de ①, Exportar a Anki y Guardar copia.
 
 Estas reglas también están dentro de la app: pulsa el botón **`?`** en la cabecera de la columna Inbox.
 
 ---
 
-## Uso paso a paso (triaje al cerrar el File)
+## Uso paso a paso (sesión de triaje)
 
 1. **Elige Libro, File y lección** en los desplegables de arriba (Student Book / Workbook, File 1–10, lección A / B / C). El tablero muestra esa combinación. Si vienes de la fase de captura, aquí ya tendrás tus palabras en **Inbox**.
 2. **Marca el origen** del vocabulario antes de añadir: `VB` (Vocabulary Bank), `R` (Reading) o `L` (Listening).
@@ -229,7 +229,7 @@ Anota tus fallos reales de la unidad activa (Libro · File · Lección):
 - **Lo tenía** → el error pasa a 3, 7, 14 y 30 días. **Otra vez** → vuelve a mañana.
 - Si no hay nada para hoy, el botón está desactivado: no hace falta repasar por repasar.
 
-**Semana tipo (un File cada 8–10 días)**
+**Semana tipo (una lección cada ~1–2 semanas)**
 
 | Momento | En la pestaña Grammar |
 |---|---|

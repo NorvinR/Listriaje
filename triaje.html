@@ -1271,7 +1271,7 @@
   function openRules(){
     var m = openModal('Reglas de captura (Inbox)');
     var items = [
-      ['Durante el File, solo captura.',
+      ['Mientras estudias, solo captura.',
        'Deja esta pestaña abierta mientras estudias. Cuando aparezca una palabra que te llame la atención, escríbela y pulsa Enter: se queda en Inbox. No pulses 1 · 2 · 3 todavía.'],
       ['Elige Libro, File y lección, y marca el origen.',
        'Arriba: Student Book o Workbook, el File y la lección (A · B · C). El origen VB / R / L dice la sección: Vocabulary Bank, Reading o Listening.'],
@@ -1279,8 +1279,8 @@
        'Máximo ' + CAPTURE_CAP + ' por File. Si el contador de Inbox se pone naranja, para de capturar y tria lo que hay.'],
       ['Antes de cerrar el navegador: Guardar copia.',
        'El Inbox vive en la página. Si cierras sin copia, se pierde. El aviso «• sin guardar» te lo recuerda.'],
-      ['Al terminar el File: triaje de 20 min.',
-       'Clasifica con 1 · 2 · 3, escribe tu frase solo en las de ①, Exportar a Anki y Guardar copia.']
+      ['Tria cuando toque: con 10–15 palabras en el Inbox del File, o al cerrar la lección.',
+       'Pestaña Vocabulario: clasifica con 1 · 2 · 3, escribe tu frase solo en las de ①, Exportar a Anki y Guardar copia.']
     ];
 
     var ol = el('ol', {class:'rules'});
@@ -1300,7 +1300,7 @@
     ]);
 
     m.body.append(
-      el('p', {class:'note', text:'Modo A: el Inbox es tu cajón de captura durante el File; la clasificación se hace de una vez al cerrarlo.'}),
+      el('p', {class:'note', text:'El Inbox es tu cajón de captura mientras estudias; la clasificación (triaje) se hace cuando toque: con 10–15 palabras en el Inbox del File o al cerrar la lección.'}),
       ol,
       legend
     );
