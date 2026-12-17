@@ -1,0 +1,192 @@
+<!doctype html>
+{% load static %}
+<!--
+  Listriaje · vocabulario y grammar
+  Idea original, concepto y diseño del producto © 2026 NorvinR.
+  Código generado con asistencia de DeepSeek V4.1 Flash 1214 (deepseek-flash). Licencia MIT (ver LICENSE).
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Listriaje · vocabulario y grammar</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231D2A57'/%3E%3Cg fill='%23E0B84C'%3E%3Cpath d='M32 7.5c-5.6 7.2-8.6 14.3-8.6 20.9 0 4.8 3.3 8.5 8.6 11.9 5.3-3.4 8.6-7.1 8.6-11.9 0-6.6-3-13.7-8.6-20.9z'/%3E%3Cpath d='M28.6 42.2c-2.2-6.2-8.4-9.9-13.9-8.9-5.5 1-8.4 6.3-6 10.7 1.5 2.9 4.7 3.5 7 2.1 1.9-1.2 2.3-3.7.9-5.2-.4 1.4-1.6 2.1-2.9 1.8-1.6-.4-2.4-2.3-1.5-3.9 1.4-2.8 5.5-3.2 8.6-1.1 2.8 1.9 4.5 5.4 5.2 8.8z'/%3E%3Cpath d='M35.4 42.2c2.2-6.2 8.4-9.9 13.9-8.9 5.5 1 8.4 6.3 6 10.7-1.5 2.9-4.7 3.5-7 2.1-1.9-1.2-2.3-3.7-.9-5.2.4 1.4 1.6 2.1 2.9 1.8 1.6-.4 2.4-2.3 1.5-3.9-1.4-2.8-5.5-3.2-8.6-1.1-2.8 1.9-4.5 5.4-5.2 8.8z'/%3E%3Crect x='19.5' y='41' width='25' height='5' rx='2.5'/%3E%3Cpath d='M32 47.6c-2.3 4.3-5.5 7.5-9.6 9.9 3.5-.3 6.4.3 9.6 2.2 3.2-1.9 6.1-2.5 9.6-2.2-4.1-2.4-7.3-5.6-9.6-9.9z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="{% static 'triage/app.css' %}">
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-left">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <g fill="#E0B84C">
+            <path d="M32 7.5c-5.6 7.2-8.6 14.3-8.6 20.9 0 4.8 3.3 8.5 8.6 11.9 5.3-3.4 8.6-7.1 8.6-11.9 0-6.6-3-13.7-8.6-20.9z"/>
+            <path d="M28.6 42.2c-2.2-6.2-8.4-9.9-13.9-8.9-5.5 1-8.4 6.3-6 10.7 1.5 2.9 4.7 3.5 7 2.1 1.9-1.2 2.3-3.7.9-5.2-.4 1.4-1.6 2.1-2.9 1.8-1.6-.4-2.4-2.3-1.5-3.9 1.4-2.8 5.5-3.2 8.6-1.1 2.8 1.9 4.5 5.4 5.2 8.8z"/>
+            <path d="M35.4 42.2c2.2-6.2 8.4-9.9 13.9-8.9 5.5 1 8.4 6.3 6 10.7-1.5 2.9-4.7 3.5-7 2.1-1.9-1.2-2.3-3.7-.9-5.2.4 1.4 1.6 2.1 2.9 1.8 1.6-.4 2.4-2.3 1.5-3.9-1.4-2.8-5.5-3.2-8.6-1.1-2.8 1.9-4.5 5.4-5.2 8.8z"/>
+            <rect x="19.5" y="41" width="25" height="5" rx="2.5"/>
+            <path d="M32 47.6c-2.3 4.3-5.5 7.5-9.6 9.9 3.5-.3 6.4.3 9.6 2.2 3.2-1.9 6.1-2.5 9.6-2.2-4.1-2.4-7.3-5.6-9.6-9.9z"/>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <h1>Listriaje</h1>
+        <p class="sub">Vocabulario y grammar, por File</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <label class="field">Libro
+      <select id="bookSel">
+        <option value="SB">Student Book</option>
+        <option value="WB">Workbook</option>
+      </select>
+    </label>
+
+    <label class="field">File
+      <select id="fileSel"></select>
+    </label>
+
+    <label class="field">Lección
+      <select id="lessonSel">
+        <option value="A">A</option>
+        <option value="B">B</option>
+        <option value="C">C</option>
+      </select>
+    </label>
+
+    <div class="timer vocab-dim" id="timerBox">
+      <button id="timerToggle" title="Empezar / pausar">▶</button>
+      <span id="timerText">20:00</span>
+      <button id="timerReset" title="Reiniciar">↺</button>
+    </div>
+
+    <div class="chips">
+      <span class="chip vocab-dim" id="chipTriaged">Triados <b>0/0</b></span>
+      <span class="chip vocab-dim" id="chipActive">Activos <b>0/15</b></span>
+      <span class="chip" id="chipSaved" title="Estado del guardado">Guardando…</span>
+    </div>
+  </div>
+</header>
+
+<div class="tabbar">
+  <div class="tabs" id="viewTabs" role="tablist">
+    <button type="button" data-view="vocab" class="on">Vocabulario</button>
+    <button type="button" data-view="grammar">Grammar</button>
+  </div>
+</div>
+
+<div class="addbar vocab-only">
+  <div class="seg" id="originSeg">
+    <button data-origin="VB" title="Vocabulary Bank">VB</button>
+    <button data-origin="R" title="Reading">R</button>
+    <button data-origin="L" title="Listening">L</button>
+  </div>
+  <input id="wordInput" autocomplete="off" placeholder="Escribe o pega una palabra / expresión y pulsa Enter…">
+  <button id="addBtn">Añadir</button>
+  <input id="search" autocomplete="off" placeholder="Buscar…">
+</div>
+
+<div class="intro vocab-only" id="intro" hidden>
+  <span><b>Mientras estudias:</b> captura en Inbox sin clasificar (pulsa <b>?</b> en la columna Inbox para las reglas). Estos 3 ejemplos son solo de muestra: bórralos cuando quieras. El progreso se guarda solo en la base de datos; <b>Guardar copia</b> descarga un respaldo .json cuando lo necesites.</span>
+  <button id="introClose">Entendido</button>
+</div>
+
+<main class="board vocab-only" id="board">
+  <section class="col" data-pile="inbox">
+    <div class="col-head"><h2>Inbox</h2><span class="desc">captura durante el File</span><button class="ico-help" id="rulesBtn" title="Reglas de captura" aria-label="Reglas de captura">?</button><span class="n" data-count="inbox" title="Máximo recomendado: 40 en Inbox">0</span></div>
+    <div class="col-body" data-drop="inbox"></div>
+  </section>
+  <section class="col" data-pile="active">
+    <div class="col-head"><h2>① Activo</h2><span class="desc">lo produzco yo</span><span class="n" data-count="active">0</span></div>
+    <div class="col-body" data-drop="active"></div>
+  </section>
+  <section class="col" data-pile="passive">
+    <div class="col-head"><h2>② Pasivo</h2><span class="desc">solo reconocer</span><span class="n" data-count="passive">0</span></div>
+    <div class="col-body" data-drop="passive"></div>
+  </section>
+  <section class="col" data-pile="discard">
+    <div class="col-head"><h2>③ Descartar</h2><span class="desc">fuera sin culpa</span><span class="n" data-count="discard">0</span></div>
+    <div class="col-body" data-drop="discard"></div>
+  </section>
+</main>
+
+<section class="grammar grammar-only" id="grammarView">
+  <div class="gbar">
+    <span class="chip" id="gChipPoints" title="Puntos del checklist marcados como Producido o Repasado / total del File">Producidos <b>0/0</b></span>
+    <span class="chip" id="gChipDue" title="Errores del registro a los que les toca repaso hoy">Errores para hoy <b>0</b></span>
+    <span class="gdesc">Estás en: <b id="gFileLabel">Student Book · File 4 · Lección A</b></span>
+  </div>
+
+  <div class="gwrap">
+    <section class="gpanel p-points">
+      <div class="ghead">
+        <h2>Checklist de grammar</h2>
+        <span class="gdesc">Visto → Practicado → Producido → Repasado</span>
+        <span class="n" data-gcount="points">0</span>
+      </div>
+      <div class="gbody">
+        <div id="gPoints" class="glist"></div>
+        <form class="gform" id="pointForm" autocomplete="off">
+          <input id="pointName" placeholder="Punto del Grammar Bank de esta lección (p. ej. past perfect continuous)…">
+          <button class="btn primary" type="submit">Añadir</button>
+        </form>
+        <div class="ghint">El punto se añade a la unidad que tienes arriba (Libro · File · Lección). El ciclo: <b>Visto</b> (viste la regla) → <b>Practicado</b> (ejercicios hechos y corregidos) → <b>Producido</b> (frases tuyas o una nota de voz) → <b>Repasado</b> (hoja en blanco 48–72 h después). Pulsa el estado para cambiarlo.</div>
+      </div>
+    </section>
+
+    <section class="gpanel p-errors">
+      <div class="ghead">
+        <h2>Registro de errores</h2>
+        <span class="gdesc">tus fallos reales</span>
+        <button class="btn primary" id="reviewErrorsBtn" type="button" disabled>Repasar (0)</button>
+      </div>
+      <div class="gbody">
+        <div id="gErrors" class="glist"></div>
+        <div class="gform col">
+          <input id="errWrong" placeholder="Lo que escribí o dije (incorrecto)…">
+          <input id="errRight" placeholder="Lo correcto…">
+          <input id="errWhy" placeholder="Por qué (opcional)…">
+          <button class="btn primary" id="addErrBtn" type="button">Añadir error</button>
+        </div>
+        <div class="ghint">El error se guarda en la unidad que tienes arriba (Libro · File · Lección). Cada uno se repasa a los 1, 3, 7, 14 y 30 días; si lo fallas, vuelve al día 1. «Repasar» muestra los que tocan hoy en todo el File.</div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<div class="foot">
+  <button class="btn primary vocab-only" id="exportBtn">Exportar a Anki</button>
+  <button class="btn vocab-only" id="reviewBtn">Repaso pasivo (5 min)</button>
+  <button class="btn" id="undoBtn">Deshacer</button>
+  <button class="btn" id="saveBtn">Guardar copia</button>
+  <button class="btn" id="openBtn">Abrir copia</button>
+  <input type="file" id="fileInput" accept="application/json,.json" hidden>
+  <button class="btn danger vocab-only" id="wipeBtn">Vaciar este File</button>
+  <button class="btn vocab-only" id="restoreBtn" title="Vuelve a poner los ejemplos en el File 4">Restaurar ejemplos</button>
+  <div class="keys vocab-only">
+    <span><kbd>1</kbd> activo</span><span><kbd>2</kbd> pasivo</span><span><kbd>3</kbd> descartar</span>
+    <span><kbd>Supr</kbd> quitar</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer</span>
+  </div>
+</div>
+
+<footer class="attribution">
+  <p>Listriaje · triaje de vocabulario y checklist de grammar · por File</p>
+  <p>Idea original, concepto y diseño del producto © 2026 NorvinR · Código generado con asistencia de DeepSeek V4.1 Flash 1214 (deepseek-flash) · Licencia MIT.</p>
+</footer>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <header><h2 id="mTitle">Título</h2><button class="icon" id="mClose" aria-label="Cerrar">×</button></header>
+    <div class="body" id="mBody"></div>
+    <div class="foot" id="mFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="{% static 'triage/app.js' %}"></script>
+</body>
+</html>

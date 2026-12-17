@@ -2,7 +2,7 @@
 
 **Listriaje** es una pantalla de triaje para decidir qué vocabulario de un curso merece tarjeta y cuál no, con una segunda pestaña de **Grammar** (checklist de puntos de gramática y registro de errores con repaso espaciado). Pensada para *American English File* (2.ª ed., Level 4), pero sirve para cualquier curso: las unidades se llaman simplemente **File 1–10**.
 
-Es un único archivo HTML autocontenido: **sin instalación, sin servidor, sin internet y sin cuentas**. Todo se guarda en el propio navegador. Su favicon y su logo son la flor de lis de Listraductor (SVG embebido en el propio HTML).
+La versión original es un único archivo HTML autocontenido (`triaje.html`): **sin instalación, sin servidor, sin internet y sin cuentas**. Todo se guarda en el propio navegador. Además hay una **versión Django local con SQLite** en la carpeta `django/` (ver [Versión Django](#versión-django-local)); el resto del documento describe el comportamiento, que es el mismo en ambas.
 
 La app tiene dos pestañas justo debajo de la cabecera: **Vocabulario** y **Grammar**. Comparten los selectores Libro/File/Lección y la copia de seguridad (`Guardar copia` / `Abrir copia`); el resto de este documento se organiza en esas dos partes.
 
@@ -10,7 +10,70 @@ La app tiene dos pestañas justo debajo de la cabecera: **Vocabulario** y **Gram
 
 ## Cómo abrirla
 
-Doble clic en `triaje.html` (Chrome, Edge o Firefox). Se abre directamente en el navegador.
+- **Versión HTML (offline)**: doble clic en `triaje.html` (Chrome, Edge o Firefox). Se abre directamente en el navegador.
+- **Versión Django (local, con SQLite)**: ver [Versión Django](#versión-django-local) más abajo.
+
+---
+
+## Versión Django (local)
+
+Misma app, mismos datos y misma interfaz, pero con **Django + SQLite** en lugar de `localStorage`. Pensada para un solo usuario en tu PC (no hay login).
+
+### Arrancar
+
+- **Windows**: doble clic en `django\run.cmd`.
+- **Linux / macOS**: `./django/run.sh`.
+
+El script crea el entorno virtual `.venv` e instala Django la primera vez, aplica las migraciones y arranca el servidor. Después abre **http://127.0.0.1:8000/** en el navegador (para parar: `Ctrl+C` en la consola).
+
+A mano, si lo prefieres:
+
+```
+cd django
+.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+```
+
+### Qué cambia respecto al HTML
+
+- Los datos viven en **`django/db.sqlite3`** (no se sube a git). Se guardan solos en cada cambio: el chip de la cabecera muestra **Guardando… / ✓ Guardado / ⚠ Error al guardar** (clic en el chip para reintentar si falla).
+- Ya no hace falta *Guardar copia* para no perder nada; *Guardar copia* / *Abrir copia* siguen ahí como respaldo `.json` (mismo formato `triaje-copia.json`).
+- Si hay dos pestañas abiertas, al guardar la desfasada se recarga el estado y avisa («Se cambió en otra pestaña»).
+- El resto es idéntico: pestañas Vocabulario/Grammar, selectores Libro · File · Lección, atajos `1/2/3`, `Ctrl+Z`, drag & drop, temporizador, exportación a Anki, ejemplos del File 4.
+
+### Pasar tus datos del HTML a Django
+
+1. En `triaje.html`: pulsa **Guardar copia** → se descarga `triaje-copia.json`.
+2. En la versión Django: pulsa **Abrir copia** y elige ese archivo.
+
+O por línea de comandos:
+
+```
+cd django
+.venv\Scripts\python.exe manage.py import_backup ruta\triaje-copia.json
+```
+
+Se aceptan copias antiguas (sin `book`/`lesson`/`grammar`): se normalizan igual que en el HTML.
+
+### API y datos
+
+- `GET /api/state/` → estado completo: `{rev, prefs, cards, grammar}`.
+- `POST /api/state/` → valida y guarda todo el estado (transacción atómica). Si el `rev` no coincide devuelve **409** con el estado actual. Errores de validación → **400**.
+- Modelos: `Card`, `GrammarPoint`, `GrammarError` y `Prefs` (fila única con `rev`). Admin en `/admin/` (`manage.py createsuperuser` para entrar).
+- Pruebas: `cd django` y `.venv\Scripts\python.exe manage.py test triage`.
+
+### Estructura de `django/`
+
+```
+django/
+├── manage.py · requirements.txt · run.cmd · run.sh · .gitignore
+├── config/              # settings, urls, wsgi/asgi
+├── triage/              # app: models, state (validación/sync), views, urls, admin, tests
+│   ├── migrations/
+│   ├── management/commands/import_backup.py
+│   └── static/triage/app.css · app.js
+├── templates/triage/index.html
+└── db.sqlite3           # tu base de datos (ignorada por git)
+```
 
 ---
 
@@ -403,7 +466,8 @@ No hay dependencias externas: CSS y JavaScript van embebidos en el mismo archivo
 
 ```
 triaje/
-├── triaje.html        # la aplicación completa (un solo archivo)
+├── triaje.html        # la aplicación completa (un solo archivo, versión offline)
+├── django/            # versión Django + SQLite (ver Versión Django)
 ├── PLAN-ESTUDIO.md    # plan de una sesión de estudio de 2 horas
 ├── README.md          # este documento (manual de la app)
 └── LICENSE            # licencia MIT
