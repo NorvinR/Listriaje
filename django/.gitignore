@@ -3,3 +3,6 @@ __pycache__/
 *.py[cod]
 db.sqlite3
 db.sqlite3-journal
+
+# Diccionario copiado de Listraductor (~854 MB): no se sube a GitHub
+data/
