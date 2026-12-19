@@ -802,6 +802,11 @@
       var dictLine = el('div', {class:'dict-line'});
       if(c.phonetic) dictLine.append(el('span', {class:'dict-ipa', text:c.phonetic}));
       if(c.translation && !hasOptions) dictLine.append(el('span', {class:'dict-tr', text:c.translation}));
+      if(hasDict){
+        var refreshBtn = el('button', {type:'button', class:'dict-refresh', text:'↻', title:'Volver a consultar el diccionario', 'aria-label':'Volver a consultar el diccionario'});
+        refreshBtn.addEventListener('click', function(e){ e.stopPropagation(); lookupForCard(c.id); });
+        dictLine.append(refreshBtn);
+      }
       if(dictLine.childNodes.length) dict.append(dictLine);
 
       var optsBox = el('div', {class:'dict-opts', role:'group', 'aria-label':'Traducciones al español (clic para marcar o quitar)'});
@@ -813,10 +818,12 @@
                                  title: on ? 'Quitar esta traducción' : 'Usar esta traducción'});
         pill.addEventListener('click', function(e){ e.stopPropagation(); toggleTranslation(c.id, opt); });
         if(isCustom){
-          var wrap = el('span', {class:'tr-wrap'}, [pill]);
-          var rm = el('button', {type:'button', class:'tr-x', text:'×', title:'Quitar esta traducción propia'});
+          var wrap = el('span', {class:'tr-wrap' + (on ? ' on' : '')}, [pill]);
+          var ed = el('button', {type:'button', class:'tr-edit', text:'✎', title:'Editar esta traducción propia', 'aria-label':'Editar traducción propia: ' + opt});
+          ed.addEventListener('click', function(e){ e.stopPropagation(); startEditTranslation(c.id, opt, wrap); });
+          var rm = el('button', {type:'button', class:'tr-x', text:'×', title:'Quitar esta traducción propia', 'aria-label':'Quitar traducción propia: ' + opt});
           rm.addEventListener('click', function(e){ e.stopPropagation(); removeCustomTranslation(c.id, opt); });
-          wrap.append(rm);
+          wrap.append(ed, rm);
           optsBox.append(wrap);
         }else{
           optsBox.append(pill);
@@ -929,7 +936,8 @@
           var selected = [];
           if(prevSel.length){
             selected = opts.filter(function(o){ return prevSel.indexOf(o) !== -1; });
-          }else if(opts.length){
+          }
+          if(!selected.length && opts.length){
             selected = [opts[0]];
           }
           card.translationSelected = selected;
@@ -967,6 +975,63 @@
     });
     input.addEventListener('blur', function(){ finish(true); });
     input.addEventListener('click', function(e){ e.stopPropagation(); });
+  }
+
+  function startEditTranslation(id, option, wrap){
+    var input = el('input', {type:'text', class:'tr-input', placeholder:'Editar traducción…', maxlength:'200', 'aria-label':'Editar traducción al español'});
+    input.value = option;
+    wrap.replaceWith(input);
+    input.focus();
+    input.select();
+    var done = false;
+    function finish(commit){
+      if(done) return;
+      done = true;
+      if(commit) editCustomTranslation(id, option, input.value);
+      else render();
+    }
+    input.addEventListener('keydown', function(e){
+      e.stopPropagation();
+      if(e.key === 'Enter'){ e.preventDefault(); finish(true); }
+      if(e.key === 'Escape'){ e.preventDefault(); finish(false); }
+    });
+    input.addEventListener('blur', function(){ finish(true); });
+    input.addEventListener('click', function(e){ e.stopPropagation(); });
+  }
+
+  function editCustomTranslation(id, oldText, raw){
+    var c = byId(id);
+    if(!c) return;
+    var newText = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if(!newText || newText === oldText){ render(); return; }
+
+    var opts = Array.isArray(c.translationOptions) ? c.translationOptions.slice() : [];
+    var custom = Array.isArray(c.translationCustom) ? c.translationCustom.slice() : [];
+    var selected = Array.isArray(c.translationSelected) ? c.translationSelected.slice() : [];
+    var optIdx = opts.indexOf(oldText);
+    if(optIdx === -1){ render(); return; }
+    var customIdx = custom.indexOf(oldText);
+    var wasSelected = selected.indexOf(oldText) !== -1;
+
+    opts.splice(optIdx, 1);
+    if(customIdx !== -1) custom.splice(customIdx, 1);
+    selected = selected.filter(function(o){ return o !== oldText; });
+
+    if(opts.indexOf(newText) === -1){
+      opts.splice(optIdx, 0, newText);
+      custom.splice(customIdx !== -1 ? customIdx : custom.length, 0, newText);
+    }
+    if(wasSelected && selected.indexOf(newText) === -1) selected.push(newText);
+
+    var oldTr = c.translation || '';
+    c.translationOptions = opts;
+    c.translationCustom = custom;
+    c.translationSelected = opts.filter(function(o){ return selected.indexOf(o) !== -1; });
+    c.translation = c.translationSelected.join(', ');
+    if(!c.meaning) c.meaning = c.translation;
+    else if(c.meaning === oldTr) c.meaning = c.translation;
+    save();
+    render();
   }
 
   function addCustomTranslation(id, raw){

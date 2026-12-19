@@ -340,6 +340,59 @@ def _make_test_dict(path):
         "INSERT INTO forms (entry_id, form, form_norm) VALUES (?, ?, ?)",
         [(3, "went", "went"), (5, "taken", "taken")],
     )
+
+    # Casos de flexiones con entradas oscuras que antes ganaban la elección
+    cur.executemany(
+        "INSERT INTO entries (id, lemma, lemma_norm, pos) VALUES (?, ?, ?, ?)",
+        [
+            (14, "woman", "woman", "noun"),
+            (15, "women", "women", "noun"),
+            (16, "women", "women", "noun"),
+            (17, "eat", "eat", "verb"),
+            (18, "ate", "ate", "suffix"),
+            (19, "ate", "ate", "verb"),
+            (20, "be", "be", "verb"),
+            (21, "was", "was", "verb"),
+            (22, "was", "was", "noun"),
+            (23, "sing", "sing", "verb"),
+            (24, "sung", "sung", "verb"),
+            (25, "sung", "sung", "proper noun"),
+        ],
+    )
+    cur.executemany(
+        "INSERT INTO senses (id, entry_id, sense_no, gloss) VALUES (?, ?, ?, ?)",
+        [
+            (16, 14, 1, "An adult female human."),
+            (17, 15, 1, "plural of woman"),
+            (18, 16, 1, "Clipping of women's team, used in club names."),
+            (19, 17, 1, "To ingest."),
+            (20, 18, 1, "forms nouns denoting a rank or office"),
+            (21, 19, 1, "simple past of eat"),
+            (22, 20, 1, "To exist."),
+            (23, 21, 1, "first-person singular simple past indicative of be."),
+            (24, 22, 1, "Alternative form of wa (Thai unit of length)."),
+            (25, 23, 1, "To produce musical sounds."),
+            (26, 24, 1, "past participle of sing"),
+            (27, 25, 1, "Alternative form of Song (Chinese dynasty)."),
+        ],
+    )
+    cur.executemany(
+        "INSERT INTO pronunciations (entry_id, ipa, accent) VALUES (?, ?, ?)",
+        [
+            (14, "/ˈwʊmən/", "US"), (15, "/ˈwɪmɪn/", "US"),
+            (17, "/iːt/", "US"), (19, "/eɪt/", "US"),
+            (20, "/biː/", "US"), (21, "/wʌz/", "US"),
+            (23, "/sɪŋ/", "US"), (24, "/sʌŋ/", "US"),
+        ],
+    )
+    cur.executemany(
+        "INSERT INTO translations (entry_id, word) VALUES (?, ?)",
+        [
+            (14, "mujer"), (16, "Femenino"), (16, "Femenil"),
+            (17, "comer"), (18, "-ato"),
+            (20, "ser"), (23, "cantar"),
+        ],
+    )
     con.commit()
     con.close()
 
@@ -387,6 +440,46 @@ class DictionaryLookupTests(TestCase):
         self.assertEqual(r["translation"], "tomar, coger")
         self.assertEqual(r["translations"], ["tomar", "coger"])
         self.assertIn("To get into one's hands.", r["definition"])
+
+    def test_plural_prefers_inflection_with_ipa_over_obscure_translated_entry(self):
+        # «women»: la entrada con traducción (clipping deportivo) no tiene IPA;
+        # debe ganar «plural of woman» (/ˈwɪmɪn/) y usar la traducción de «woman».
+        r = dictionary.lookup("women")
+        self.assertTrue(r["found"])
+        self.assertEqual(r["phonetic"], "/ˈwɪmɪn/")
+        self.assertEqual(r["translation"], "mujer")
+        self.assertEqual(r["translations"], ["mujer"])
+        self.assertEqual(r["definition"], "An adult female human.")
+
+    def test_past_with_person_prefix_redirects_to_base(self):
+        # «was»: gloss «first-person singular simple past indicative of be.» → be
+        r = dictionary.lookup("was")
+        self.assertTrue(r["found"])
+        self.assertEqual(r["phonetic"], "/wʌz/")
+        self.assertEqual(r["translation"], "ser")
+        self.assertEqual(r["definition"], "To exist.")
+
+    def test_inflection_beats_translated_suffix(self):
+        # «ate»: el sufijo «-ate» tiene traducción pero no IPA; gana «simple past of eat»
+        r = dictionary.lookup("ate")
+        self.assertTrue(r["found"])
+        self.assertEqual(r["phonetic"], "/eɪt/")
+        self.assertEqual(r["translation"], "comer")
+        self.assertEqual(r["definition"], "To ingest.")
+
+    def test_inflection_beats_alternative_form_proper_noun(self):
+        # «sung»: «past participle of sing» gana a «Alternative form of Song (dinastía)»
+        r = dictionary.lookup("sung")
+        self.assertTrue(r["found"])
+        self.assertEqual(r["phonetic"], "/sʌŋ/")
+        self.assertEqual(r["translation"], "cantar")
+        self.assertIn("To produce musical sounds.", r["definition"])
+
+    def test_lemma_with_own_ipa_keeps_translated_entry(self):
+        # «parking» no debe caer a «present participle and gerund of park»
+        r = dictionary.lookup("parking")
+        self.assertEqual(r["phonetic"], "/ˈpɑɹ.kɪŋ/")
+        self.assertEqual(r["translation"], "aparcamiento, estacionamiento")
 
     def test_phrase_without_ipa_or_translation_falls_back_to_words(self):
         r = dictionary.lookup("aisle seat")

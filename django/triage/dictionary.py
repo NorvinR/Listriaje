@@ -26,12 +26,26 @@ ACCENT_RANK = {"US": 0, "UK": 1}
 APOSTROPHES = "\u2018\u2019\u201B\u2032\u0060\u00B4"
 EDGE_JUNK = re.compile(r"^[^\w]+|[^\w]+$", re.UNICODE)
 
-# «simple past of go», «past participle of take», «Alternative form of …», etc.
-REDIRECT_RE = re.compile(
-    r"^(?:simple past(?: and past participle)?|past participle|present participle(?: and gerund)?|"
-    r"gerund|third-person singular(?: simple present)?|plural|"
-    r"comparative(?: degree)?|superlative(?: degree)?|alternative form|"
-    r"alternative spelling|synonym|misspelling|obsolete form|archaic form)"
+# «simple past of go», «first-person singular simple past indicative of be»,
+# «plural of woman», «past participle of sing», etc.
+_FORM_CORE = (
+    r"simple past(?: and past participle)?|past participle|present participle(?: and gerund)?|"
+    r"gerund|third-person singular(?: simple present)?|plural"
+)
+_FORM_PREFIX = r"(?:[a-z' -]*?\b)?"
+_FORM_SUFFIX = r"(?:\s+[a-z]+)*?\s+of\s+(.+?)\.?$"
+# Formas flexivas «fuertes» (conjugación/plural): indican que la palabra es forma de otra.
+STRONG_FORM_RE = re.compile(
+    r"^" + _FORM_PREFIX + r"(?:" + _FORM_CORE + r")" + _FORM_SUFFIX, re.IGNORECASE
+)
+# Cualquier flexión (incluye comparativo/superlativo) para seguir redirecciones.
+INFLECTION_RE = re.compile(
+    r"^" + _FORM_PREFIX + r"(?:" + _FORM_CORE + r"|comparative(?: degree)?|superlative(?: degree)?)"
+    + _FORM_SUFFIX, re.IGNORECASE
+)
+# «Alternative form of …», «Synonym of …», «Misspelling of …», etc.
+OTHER_REDIRECT_RE = re.compile(
+    r"^(?:alternative form|alternative spelling|synonym|misspelling|obsolete form|archaic form)"
     r"\s+of\s+(.+?)\.?$",
     re.IGNORECASE,
 )
@@ -148,28 +162,62 @@ def _best_ipa(cur, entry_id):
     return prons[0][0]
 
 
-def _target_from_gloss(gloss):
-    m = REDIRECT_RE.match(str(gloss or "").strip())
-    if not m:
-        return ""
-    target = re.split(r"\s+and\s+|,", m.group(1), maxsplit=1)[0]
+def _first_gloss(cur, entry_id):
+    glosses = _glosses(cur, entry_id, 1)
+    return glosses[0].strip() if glosses else ""
+
+
+def _clean_target(raw):
+    target = re.split(r"\s+and\s+|,", raw, maxsplit=1)[0]
     return normalize(target)
 
 
+def _target_from_gloss(gloss, strong_only=False):
+    gloss = str(gloss or "").strip()
+    m = STRONG_FORM_RE.match(gloss)
+    if m:
+        return _clean_target(m.group(1))
+    if strong_only:
+        return ""
+    m = INFLECTION_RE.match(gloss) or OTHER_REDIRECT_RE.match(gloss)
+    if not m:
+        return ""
+    return _clean_target(m.group(1))
+
+
+def _best_base_target(cur, targets):
+    """Entre las entradas de un lema base, la que tenga más traducciones (y acepciones)."""
+    stats = []
+    for e in targets:
+        ntr = cur.execute("SELECT COUNT(*) FROM translations WHERE entry_id = ?", (e["id"],)).fetchone()[0]
+        ns = cur.execute("SELECT COUNT(*) FROM senses WHERE entry_id = ?", (e["id"],)).fetchone()[0]
+        stats.append((e, ntr, ns))
+    best = max(ntr for _e, ntr, _ns in stats)
+    if best > 0:
+        pool = [s for s in stats if s[1] == best]
+        pool.sort(key=lambda s: (-s[2], _pos_rank(s[0]["pos"]), s[0]["id"]))
+        return pool[0][0]
+    return sorted(targets, key=lambda r: (_pos_rank(r["pos"]), r["id"]))[0]
+
+
 def _follow_redirects(cur, entry, depth=0):
-    """Sigue «simple past of go» / «Alternative form of …» hasta la palabra base."""
+    """Sigue «simple past of go» / «plural of woman» / «Alternative form of …» hasta la base."""
     if depth >= 2:
         return entry
-    glosses = _glosses(cur, entry["id"], 1)
-    if not glosses:
-        return entry
-    target_norm = _target_from_gloss(glosses[0])
+    target_norm = _target_from_gloss(_first_gloss(cur, entry["id"]))
     if not target_norm or target_norm == normalize(entry["lemma"]):
         return entry
     targets = _entries(cur, target_norm)
     if not targets:
         return entry
-    return _follow_redirects(cur, _pick_primary(cur, targets), depth + 1)
+    return _follow_redirects(cur, _best_base_target(cur, targets), depth + 1)
+
+
+def _base_has_translations(cur, entry):
+    base = _follow_redirects(cur, entry)
+    if base["id"] == entry["id"]:
+        return False
+    return bool(_translations(cur, base["id"], 1))
 
 
 def _entry_via_forms(cur, norm):
@@ -188,10 +236,11 @@ def _entry_via_forms(cur, norm):
 def _ipa_for_token(cur, token):
     entries = _entries(cur, token)
     if entries:
-        ipa = _best_ipa(cur, entries[0]["id"])
-        if ipa:
-            return ipa
-        base = _follow_redirects(cur, entries[0])
+        for e in sorted(entries, key=lambda r: (_pos_rank(r["pos"]), r["id"])):
+            ipa = _best_ipa(cur, e["id"])
+            if ipa:
+                return ipa
+        base = _follow_redirects(cur, _pick_primary(cur, entries))
         ipa = _best_ipa(cur, base["id"])
         if ipa:
             return ipa
@@ -258,32 +307,54 @@ def _phrase_fallback(cur, norm):
 
 
 def _is_redirect_entry(cur, entry_id):
-    glosses = _glosses(cur, entry_id, 1)
-    return bool(glosses) and bool(REDIRECT_RE.match(glosses[0].strip()))
+    return bool(_target_from_gloss(_first_gloss(cur, entry_id)))
 
 
 def _pick_primary(cur, entries):
-    """Elige la entrada principal: la que tenga más traducciones (y acepciones).
+    """Elige la entrada principal de una palabra.
 
-    Si ninguna tiene traducción (típico de formas flexivas como «went»), se prefiere
-    la entrada que sea «simple past of…» / «plural of…» y luego el orden de POS.
+    - Normalmente gana la entrada con más traducciones (y acepciones).
+    - Si esa entrada no tiene IPA y hay una flexión con IPA cuyo lema base tiene
+      traducciones, gana la flexión (women → plural of woman; ate → simple past of eat).
+    - Si ninguna entrada tiene traducciones, se prefiere la flexión real cuyo lema base
+      tiene traducciones (was → be, got → get, sung → sing) antes que entradas oscuras
+      como «Alternative form of …».
     """
     stats = []
     for e in entries:
         ntr = cur.execute("SELECT COUNT(*) FROM translations WHERE entry_id = ?", (e["id"],)).fetchone()[0]
         ns = cur.execute("SELECT COUNT(*) FROM senses WHERE entry_id = ?", (e["id"],)).fetchone()[0]
-        stats.append((e, ntr, ns))
+        stats.append({"e": e, "ntr": ntr, "ns": ns, "ipa": _best_ipa(cur, e["id"])})
 
-    best_tr = max(ntr for _e, ntr, _ns in stats)
+    best_tr = max(s["ntr"] for s in stats)
     if best_tr > 0:
-        pool = [s for s in stats if s[1] == best_tr]
-        pool.sort(key=lambda s: (-s[2], _pos_rank(s[0]["pos"]), s[0]["id"]))
-        return pool[0][0]
+        pool = [s for s in stats if s["ntr"] == best_tr]
+        pool.sort(key=lambda s: (-s["ns"], _pos_rank(s["e"]["pos"]), s["e"]["id"]))
+        chosen = pool[0]
+        if not chosen["ipa"]:
+            alternatives = [
+                s for s in stats
+                if s["ipa"] and _target_from_gloss(_first_gloss(cur, s["e"]["id"]), strong_only=True)
+                and _base_has_translations(cur, s["e"])
+            ]
+            if alternatives:
+                alternatives.sort(key=lambda s: (_pos_rank(s["e"]["pos"]), s["e"]["id"]))
+                return alternatives[0]["e"]
+        return chosen["e"]
 
-    redirecting = [s for s in stats if _is_redirect_entry(cur, s[0]["id"])]
-    pool = redirecting or stats
-    pool.sort(key=lambda s: (_pos_rank(s[0]["pos"]), s[0]["id"]))
-    return pool[0][0]
+    strong = [
+        s for s in stats
+        if s["ipa"] and _target_from_gloss(_first_gloss(cur, s["e"]["id"]), strong_only=True)
+        and _base_has_translations(cur, s["e"])
+    ]
+    if strong:
+        strong.sort(key=lambda s: (_pos_rank(s["e"]["pos"]), s["e"]["id"]))
+        return strong[0]["e"]
+
+    inflect = [s for s in stats if _is_redirect_entry(cur, s["e"]["id"])]
+    pool = inflect or stats
+    pool.sort(key=lambda s: (_pos_rank(s["e"]["pos"]), s["e"]["id"]))
+    return pool[0]["e"]
 
 
 def _lookup_exact(cur, norm):
@@ -298,11 +369,22 @@ def _lookup_exact(cur, norm):
     redirected = base["id"] != primary["id"]
 
     phonetic = _best_ipa(cur, primary["id"])
+    if not phonetic:
+        # Préstamo de IPA de otra entrada de la misma palabra (p. ej. women ↔ plural of woman).
+        for other in sorted(entries, key=lambda r: (_pos_rank(r["pos"]), r["id"])):
+            if other["id"] == primary["id"]:
+                continue
+            phonetic = _best_ipa(cur, other["id"])
+            if phonetic:
+                break
+    if not phonetic and redirected:
+        phonetic = _best_ipa(cur, base["id"])
+
     options = list(primary_tr)
     if not options and redirected:
         options = _translations(cur, base["id"], MAX_OPTIONS)
     if not options:
-        for other in entries:
+        for other in sorted(entries, key=lambda r: (_pos_rank(r["pos"]), r["id"])):
             if other["id"] == primary["id"]:
                 continue
             tr = _translations(cur, other["id"], MAX_OPTIONS)

@@ -46,14 +46,14 @@ cd django
 Al añadir una palabra o expresión en **Vocabulario** y pulsar Enter, la tarjeta entra en **Inbox** al instante y, en paralelo, se consulta el diccionario local. La tarjeta muestra bajo la palabra:
 
 - **Traducción al español**: las traducciones candidatas aparecen como **palabras pulsables** (píldoras); al hacer clic se marcan o desmarcan. Por defecto solo está marcada la primera (la acepción más habitual). Las marcadas forman la traducción de la tarjeta y rellenan el campo *Significado / traducción* de ① (si está vacío o seguía siendo la traducción automática; si escribes un significado tuyo, no se toca). Si desmarcas todas, la traducción queda vacía.
-- **Traducción propia**: en todas las tarjetas hay una píldora **＋ traducción**; al pulsarla se abre un campo, escribes tu traducción y con Enter se añade como una píldora más y queda marcada. Las propias llevan una **×** para quitarlas. Útil cuando el diccionario no trae traducción (p. ej. *drop by*) o prefieres tu propia palabra.
+- **Traducción propia**: en todas las tarjetas hay una píldora **＋ traducción**; al pulsarla se abre un campo, escribes tu traducción y con Enter se añade como una píldora más y queda marcada. Las propias llevan un lápiz **✎** para editarlas (Enter guarda, Esc cancela) y una **×** para quitarlas. Útil cuando el diccionario no trae traducción (p. ej. *drop by*) o prefieres tu propia palabra.
 - **Definición en inglés** (1–2 acepciones).
 - **Transcripción fonética** (IPA; se prefiere la pronunciación US).
 
 Detalles:
 
 - Funciona con palabras sueltas, **flexiones** (*went* → datos de *go* con IPA de *went*; *taken* → *take*), **frases hechas** (*parking lot*, *nowhere in sight*, *check-in*) y, si la frase no está en el diccionario, compone IPA/traducción palabra a palabra (en ese caso no hay píldoras: se muestra la línea de texto).
-- Si la palabra no existe, no se muestra nada. En tarjetas antiguas (ejemplos, copias importadas) sin datos aparece **Buscar datos en el diccionario** para consultarlos a mano.
+- Si la palabra no existe, no se muestra nada. En tarjetas antiguas (ejemplos, copias importadas) sin datos aparece **Buscar datos en el diccionario** para consultarlos a mano; en tarjetas que ya tienen datos, el botón **↻** vuelve a consultar el diccionario (útil si los datos salieron de una consulta anterior o mejorada).
 - El diccionario es una **copia de `listraductor/data/dict.db`** guardada en `django/data/dict.db` (~854 MB). Está **ignorada por git** (no cabe en GitHub): si clonas el repo en otra máquina, cópiala ahí o apunta a la original con la variable de entorno `LISTRADUCTOR_DB` (o el ajuste `LISTRADUCTOR_DB` de `config/settings.py`). Si el archivo falta, la app funciona igual sin los datos del diccionario.
 - Endpoint: `GET /api/lookup/?q=word` → `{found, query, matched, phonetic, definition, translation, translations}` (`translations` = lista de candidatas para las píldoras).
 
