@@ -278,32 +278,23 @@ def _split_words(norm):
     return [w for w in re.split(r"\s+", norm) if w]
 
 
-def _phrase_fallback(cur, norm):
-    """Compone IPA, traducción y definición palabra a palabra."""
+def _phrase_phonetic(cur, norm):
+    """Compone SOLO la IPA palabra a palabra.
+
+    No se inventan traducciones ni definiciones literales: si el diccionario no trae
+    una traducción para la frase, la tarjeta se queda sin traducción.
+    """
     words = _split_words(norm)
     if len(words) < 2 and "-" not in norm:
-        return None
-    infos = [(w, _token_info(cur, w)) for w in words]
+        return ""
     ipas = []
-    for w, (ipa, _tr, _gl) in infos:
+    for w in words:
+        ipa = _token_info(cur, w)[0]
         if not ipa and "-" in w:
             ipa = _ipa_for_token(cur, w)
         if ipa:
             ipas.append(ipa)
-    tr_parts = [f"{w}: {', '.join(tr)}" for w, (_ipa, tr, _gl) in infos if tr]
-    def_parts = [f"{w}: {_clip(gl[0], 70)}" for w, (_ipa, _tr, gl) in infos if gl]
-    phonetic = " ".join(ipas)
-    translation = "; ".join(tr_parts[:6])
-    definition = "; ".join(def_parts[:3])
-    if not (phonetic or translation or definition):
-        return None
-    return {
-        "matched": "phrase",
-        "phonetic": phonetic,
-        "translation": translation,
-        "translations": [],
-        "definition": definition,
-    }
+    return " ".join(ipas)
 
 
 def _is_redirect_entry(cur, entry_id):
@@ -400,18 +391,10 @@ def _lookup_exact(cur, norm):
     translations = options
     translation = ", ".join(options[:4]) if options else ""
 
-    # Si a la entrada exacta le falta IPA o traducción (típico en frases hechas),
-    # se completa palabra a palabra.
-    if not phonetic or not translation:
-        fb = _phrase_fallback(cur, norm)
-        if fb:
-            if not phonetic:
-                phonetic = fb["phonetic"]
-            if not translation:
-                translation = fb["translation"]
-                translations = []
-            if not definition:
-                definition = fb["definition"]
+    # Si a la entrada exacta le falta IPA (típico en frases hechas), se compone solo la IPA
+    # palabra a palabra. Nunca se inventan traducciones ni definiciones literales.
+    if not phonetic:
+        phonetic = _phrase_phonetic(cur, norm)
 
     return {
         "matched": "exact",
@@ -441,7 +424,12 @@ def _lookup_with(cur, norm):
             "definition": " ".join(g.strip() for g in gl if g and g.strip()),
         }
 
-    return _phrase_fallback(cur, norm)
+    # Frase sin entrada en el diccionario: solo IPA compuesta; sin traducción ni definición.
+    phonetic = _phrase_phonetic(cur, norm)
+    if phonetic:
+        return {"matched": "phrase", "phonetic": phonetic, "translation": "",
+                "translations": [], "definition": ""}
+    return None
 
 
 def lookup(query):

@@ -393,6 +393,42 @@ def _make_test_dict(path):
             (20, "ser"), (23, "cantar"),
         ],
     )
+
+    # Frases: con definición pero sin traducción («at the time») y con traducción real («in the end»)
+    cur.executemany(
+        "INSERT INTO entries (id, lemma, lemma_norm, pos) VALUES (?, ?, ?, ?)",
+        [
+            (26, "at", "at", "preposition"),
+            (27, "the", "the", "determiner"),
+            (28, "time", "time", "noun"),
+            (29, "at the time", "at the time", "prepositional phrase"),
+            (30, "in the end", "in the end", "prepositional phrase"),
+            (31, "end", "end", "noun"),
+        ],
+    )
+    cur.executemany(
+        "INSERT INTO senses (id, entry_id, sense_no, gloss) VALUES (?, ?, ?, ?)",
+        [
+            (28, 26, 1, "Contained by."),
+            (29, 27, 1, "Used before a noun."),
+            (30, 28, 1, "The inevitable progression into the future."),
+            (31, 29, 1, "At the time referred to (by the present discussion)."),
+            (32, 30, 1, "Eventually, finally."),
+            (33, 31, 1, "The terminal point of something."),
+        ],
+    )
+    cur.executemany(
+        "INSERT INTO pronunciations (entry_id, ipa, accent) VALUES (?, ?, ?)",
+        [
+            (26, "/æt/", "US"), (27, "/ðə/", "US"), (28, "/taɪm/", "US"), (31, "/ɛnd/", "US"),
+        ],
+    )
+    cur.executemany(
+        "INSERT INTO translations (entry_id, word) VALUES (?, ?)",
+        [
+            (26, "en"), (27, "el"), (28, "tiempo"), (30, "finalmente"), (31, "fin"),
+        ],
+    )
     con.commit()
     con.close()
 
@@ -481,25 +517,56 @@ class DictionaryLookupTests(TestCase):
         self.assertEqual(r["phonetic"], "/ˈpɑɹ.kɪŋ/")
         self.assertEqual(r["translation"], "aparcamiento, estacionamiento")
 
-    def test_phrase_without_ipa_or_translation_falls_back_to_words(self):
+    def test_phrase_with_definition_but_no_translation_gets_no_literal_text(self):
+        # «aisle seat»: definición propia, pero sin traducción; no se inventa nada literal.
         r = dictionary.lookup("aisle seat")
         self.assertTrue(r["found"])
         self.assertIn("A seat beside an aisle.", r["definition"])
         self.assertEqual(r["phonetic"], "/aɪl/ /siːt/")
-        self.assertEqual(r["translation"], "aisle: pasillo; seat: asiento")
+        self.assertEqual(r["translation"], "")
         self.assertEqual(r["translations"], [])
 
-    def test_alternative_form_redirects(self):
+    def test_alternative_form_redirects_without_literal_translation(self):
         r = dictionary.lookup("nowhere in sight")
         self.assertTrue(r["found"])
         self.assertIn("not present; missing or lost.", r["definition"])
         self.assertEqual(r["phonetic"], "/ˈnoʊ.wɛɹ/ /ɪn/ /saɪt/")
-        self.assertEqual(r["translation"], "nowhere: en ninguna parte; in: en; sight: vista")
+        self.assertEqual(r["translation"], "")
         self.assertEqual(r["translations"], [])
+
+    def test_phrase_entry_without_translation_keeps_definition_and_ipa_only(self):
+        # «at the time»: entrada exacta con definición, sin traducción.
+        r = dictionary.lookup("at the time")
+        self.assertTrue(r["found"])
+        self.assertEqual(r["matched"], "exact")
+        self.assertEqual(r["phonetic"], "/æt/ /ðə/ /taɪm/")
+        self.assertIn("At the time referred to", r["definition"])
+        self.assertEqual(r["translation"], "")
+        self.assertEqual(r["translations"], [])
+
+    def test_phrase_entry_with_real_translation_keeps_options(self):
+        r = dictionary.lookup("in the end")
+        self.assertTrue(r["found"])
+        self.assertEqual(r["translation"], "finalmente")
+        self.assertEqual(r["translations"], ["finalmente"])
+        self.assertEqual(r["phonetic"], "/ɪn/ /ðə/ /ɛnd/")
+        self.assertEqual(r["definition"], "Eventually, finally.")
+
+    def test_phrase_without_entry_gets_only_composed_phonetic(self):
+        # «in seat» no está en el diccionario: solo IPA compuesta; ni traducción ni definición.
+        r = dictionary.lookup("in seat")
+        self.assertTrue(r["found"])
+        self.assertEqual(r["matched"], "phrase")
+        self.assertEqual(r["phonetic"], "/ɪn/ /siːt/")
+        self.assertEqual(r["translation"], "")
+        self.assertEqual(r["translations"], [])
+        self.assertEqual(r["definition"], "")
 
     def test_accents_and_apostrophes_normalize(self):
         self.assertEqual(dictionary.normalize("  Aisle   SEAT! "), "aisle seat")
-        self.assertEqual(dictionary.lookup("  AISLE   seat ")["translation"], "aisle: pasillo; seat: asiento")
+        r = dictionary.lookup("  AISLE   seat ")
+        self.assertEqual(r["phonetic"], "/aɪl/ /siːt/")
+        self.assertEqual(r["translation"], "")
 
     def test_unknown_word(self):
         r = dictionary.lookup("qwertyx")

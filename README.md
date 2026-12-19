@@ -52,7 +52,8 @@ Al añadir una palabra o expresión en **Vocabulario** y pulsar Enter, la tarjet
 
 Detalles:
 
-- Funciona con palabras sueltas, **flexiones** (*went* → datos de *go* con IPA de *went*; *taken* → *take*), **frases hechas** (*parking lot*, *nowhere in sight*, *check-in*) y, si la frase no está en el diccionario, compone IPA/traducción palabra a palabra (en ese caso no hay píldoras: se muestra la línea de texto).
+- Funciona con palabras sueltas, **flexiones** (*went* → datos de *go* con IPA de *went*; *taken* → *take*; *women* → *woman*) y **frases hechas** (*parking lot*, *nowhere in sight*, *check-in*).
+- **Nunca se traduce literalmente palabra a palabra.** Si una frase no tiene traducción en el diccionario (p. ej. *at the time*, *drop by*), la tarjeta se queda **sin traducción** y sin píldoras: puedes escribir la tuya con **＋ traducción**. Si la frase no está como entrada (*get in line*), solo se compone la **IPA** palabra a palabra, sin definición ni traducción inventadas.
 - Si la palabra no existe, no se muestra nada. En tarjetas antiguas (ejemplos, copias importadas) sin datos aparece **Buscar datos en el diccionario** para consultarlos a mano; en tarjetas que ya tienen datos, el botón **↻** vuelve a consultar el diccionario (útil si los datos salieron de una consulta anterior o mejorada).
 - El diccionario es una **copia de `listraductor/data/dict.db`** guardada en `django/data/dict.db` (~854 MB). Está **ignorada por git** (no cabe en GitHub): si clonas el repo en otra máquina, cópiala ahí o apunta a la original con la variable de entorno `LISTRADUCTOR_DB` (o el ajuste `LISTRADUCTOR_DB` de `config/settings.py`). Si el archivo falta, la app funciona igual sin los datos del diccionario.
 - Endpoint: `GET /api/lookup/?q=word` → `{found, query, matched, phonetic, definition, translation, translations}` (`translations` = lista de candidatas para las píldoras).
