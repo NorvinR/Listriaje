@@ -46,6 +46,7 @@ cd django
 Al añadir una palabra o expresión en **Vocabulario** y pulsar Enter, la tarjeta entra en **Inbox** al instante y, en paralelo, se consulta el diccionario local. La tarjeta muestra bajo la palabra:
 
 - **Traducción al español**: las traducciones candidatas aparecen como **palabras pulsables** (píldoras); al hacer clic se marcan o desmarcan. Por defecto solo está marcada la primera (la acepción más habitual). Las marcadas forman la traducción de la tarjeta y rellenan el campo *Significado / traducción* de ① (si está vacío o seguía siendo la traducción automática; si escribes un significado tuyo, no se toca). Si desmarcas todas, la traducción queda vacía.
+- **Traducción propia**: en todas las tarjetas hay una píldora **＋ traducción**; al pulsarla se abre un campo, escribes tu traducción y con Enter se añade como una píldora más y queda marcada. Las propias llevan una **×** para quitarlas. Útil cuando el diccionario no trae traducción (p. ej. *drop by*) o prefieres tu propia palabra.
 - **Definición en inglés** (1–2 acepciones).
 - **Transcripción fonética** (IPA; se prefiere la pronunciación US).
 

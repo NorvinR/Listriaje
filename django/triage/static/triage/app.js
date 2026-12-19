@@ -53,6 +53,7 @@
     if(typeof c.translation !== 'string') c.translation = '';
     if(!Array.isArray(c.translationOptions)) c.translationOptions = [];
     if(!Array.isArray(c.translationSelected)) c.translationSelected = [];
+    if(!Array.isArray(c.translationCustom)) c.translationCustom = [];
     if(typeof c.definition !== 'string') c.definition = '';
     if(typeof c.phonetic !== 'string') c.phonetic = '';
     if(!c.id) c.id = uid();
@@ -791,37 +792,49 @@
       del
     ]));
 
-    // Diccionario: transcripción fonética, traducciones al español (pulsables) y definición en inglés
+    // Diccionario: transcripción fonética, traducciones (pulsables y propias) y definición en inglés
     var hasOptions = Array.isArray(c.translationOptions) && c.translationOptions.length > 0;
     var hasDict = !!(c.phonetic || c.translation || c.definition || hasOptions);
     if(c._lookup){
       card.append(el('div', {class:'dict dict-loading', text:'buscando en el diccionario…'}));
-    }else if(hasDict){
+    }else{
       var dict = el('div', {class:'dict'});
       var dictLine = el('div', {class:'dict-line'});
       if(c.phonetic) dictLine.append(el('span', {class:'dict-ipa', text:c.phonetic}));
       if(c.translation && !hasOptions) dictLine.append(el('span', {class:'dict-tr', text:c.translation}));
       if(dictLine.childNodes.length) dict.append(dictLine);
 
-      if(hasOptions){
-        var optsBox = el('div', {class:'dict-opts', role:'group', 'aria-label':'Traducciones al español (clic para marcar o quitar)'});
-        c.translationOptions.forEach(function(opt){
-          var on = (c.translationSelected || []).indexOf(opt) !== -1;
-          var pill = el('button', {type:'button', class:'tr-opt' + (on ? ' on' : ''), text:opt,
-                                   'aria-pressed': on ? 'true' : 'false',
-                                   title: on ? 'Quitar esta traducción' : 'Usar esta traducción'});
-          pill.addEventListener('click', function(e){ e.stopPropagation(); toggleTranslation(c.id, opt); });
+      var optsBox = el('div', {class:'dict-opts', role:'group', 'aria-label':'Traducciones al español (clic para marcar o quitar)'});
+      (c.translationOptions || []).forEach(function(opt){
+        var on = (c.translationSelected || []).indexOf(opt) !== -1;
+        var isCustom = (c.translationCustom || []).indexOf(opt) !== -1;
+        var pill = el('button', {type:'button', class:'tr-opt' + (on ? ' on' : ''), text:opt,
+                                 'aria-pressed': on ? 'true' : 'false',
+                                 title: on ? 'Quitar esta traducción' : 'Usar esta traducción'});
+        pill.addEventListener('click', function(e){ e.stopPropagation(); toggleTranslation(c.id, opt); });
+        if(isCustom){
+          var wrap = el('span', {class:'tr-wrap'}, [pill]);
+          var rm = el('button', {type:'button', class:'tr-x', text:'×', title:'Quitar esta traducción propia'});
+          rm.addEventListener('click', function(e){ e.stopPropagation(); removeCustomTranslation(c.id, opt); });
+          wrap.append(rm);
+          optsBox.append(wrap);
+        }else{
           optsBox.append(pill);
-        });
-        dict.append(optsBox);
-      }
+        }
+      });
+      var addPill = el('button', {type:'button', class:'tr-opt tr-add', text:'＋ traducción', title:'Añadir una traducción tuya'});
+      addPill.addEventListener('click', function(e){ e.stopPropagation(); startAddTranslation(c.id, addPill); });
+      optsBox.append(addPill);
+      dict.append(optsBox);
 
       if(c.definition) dict.append(el('div', {class:'dict-def', text:c.definition, title:c.definition}));
       card.append(dict);
-    }else{
-      var lookupBtn = el('button', {type:'button', class:'dict-btn', text:'Buscar datos en el diccionario'});
-      lookupBtn.addEventListener('click', function(e){ e.stopPropagation(); lookupForCard(c.id); });
-      card.append(lookupBtn);
+
+      if(!hasDict){
+        var lookupBtn = el('button', {type:'button', class:'dict-btn', text:'Buscar datos en el diccionario'});
+        lookupBtn.addEventListener('click', function(e){ e.stopPropagation(); lookupForCard(c.id); });
+        card.append(lookupBtn);
+      }
     }
 
     if(c.pile === 'active'){
@@ -902,18 +915,30 @@
         if(!card) return;
         delete card._lookup;
         if(data && data.found){
-          var opts = Array.isArray(data.translations) ? data.translations.slice(0, 20) : [];
+          var dictOpts = Array.isArray(data.translations) ? data.translations.slice(0, 20) : [];
+          var custom = Array.isArray(card.translationCustom) ? card.translationCustom.slice() : [];
+          var opts = dictOpts.slice();
+          custom.forEach(function(t){ if(opts.indexOf(t) === -1) opts.push(t); });
+
+          var prevSel = Array.isArray(card.translationSelected) ? card.translationSelected.slice() : [];
+          var oldTr = card.translation || '';
           card.translationOptions = opts;
           card.definition = data.definition || '';
           card.phonetic = data.phonetic || '';
-          if(opts.length){
-            card.translationSelected = [opts[0]];
-            card.translation = opts[0];
-          }else{
-            card.translationSelected = [];
-            card.translation = data.translation || '';
+
+          var selected = [];
+          if(prevSel.length){
+            selected = opts.filter(function(o){ return prevSel.indexOf(o) !== -1; });
+          }else if(opts.length){
+            selected = [opts[0]];
           }
-          if(!card.meaning && card.translation) card.meaning = card.translation;
+          card.translationSelected = selected;
+          card.translation = selected.length ? selected.join(', ') : (opts.length ? '' : (data.translation || ''));
+          if(!card.meaning){
+            if(card.translation) card.meaning = card.translation;
+          }else if(card.meaning === oldTr){
+            card.meaning = card.translation;
+          }
           save();
         }
         render();
@@ -922,6 +947,69 @@
         var card = byId(id);
         if(card){ delete card._lookup; render(); }
       });
+  }
+
+  function startAddTranslation(id, btn){
+    var input = el('input', {type:'text', class:'tr-input', placeholder:'Tu traducción…', maxlength:'200', 'aria-label':'Nueva traducción al español'});
+    btn.replaceWith(input);
+    input.focus();
+    var done = false;
+    function finish(commit){
+      if(done) return;
+      done = true;
+      if(commit) addCustomTranslation(id, input.value);
+      else render();
+    }
+    input.addEventListener('keydown', function(e){
+      e.stopPropagation();
+      if(e.key === 'Enter'){ e.preventDefault(); finish(true); }
+      if(e.key === 'Escape'){ e.preventDefault(); finish(false); }
+    });
+    input.addEventListener('blur', function(){ finish(true); });
+    input.addEventListener('click', function(e){ e.stopPropagation(); });
+  }
+
+  function addCustomTranslation(id, raw){
+    var text = String(raw || '').trim().slice(0, 200);
+    var c = byId(id);
+    if(!c) return;
+    if(!text){ render(); return; }
+
+    var opts = Array.isArray(c.translationOptions) ? c.translationOptions.slice() : [];
+    var custom = Array.isArray(c.translationCustom) ? c.translationCustom.slice() : [];
+    var selected = Array.isArray(c.translationSelected) ? c.translationSelected.slice() : [];
+    if(opts.indexOf(text) === -1){
+      opts.push(text);
+      if(custom.indexOf(text) === -1) custom.push(text);
+    }
+    if(selected.indexOf(text) === -1) selected.push(text);
+
+    var oldTr = c.translation || '';
+    c.translationOptions = opts;
+    c.translationCustom = custom;
+    c.translationSelected = opts.filter(function(o){ return selected.indexOf(o) !== -1; });
+    c.translation = c.translationSelected.join(', ');
+    if(!c.meaning) c.meaning = c.translation;
+    else if(c.meaning === oldTr) c.meaning = c.translation;
+    save();
+    render();
+  }
+
+  function removeCustomTranslation(id, option){
+    var c = byId(id);
+    if(!c) return;
+    var oldTr = c.translation || '';
+    c.translationOptions = (Array.isArray(c.translationOptions) ? c.translationOptions : [])
+      .filter(function(o){ return o !== option; });
+    c.translationCustom = (Array.isArray(c.translationCustom) ? c.translationCustom : [])
+      .filter(function(o){ return o !== option; });
+    c.translationSelected = (Array.isArray(c.translationSelected) ? c.translationSelected : [])
+      .filter(function(o){ return o !== option; });
+    c.translation = c.translationSelected.join(', ');
+    if(!c.meaning) c.meaning = c.translation;
+    else if(c.meaning === oldTr) c.meaning = c.translation;
+    save();
+    render();
   }
 
   function toggleTranslation(id, option){

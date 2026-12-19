@@ -92,6 +92,7 @@ def serialize_card(c):
         "translation": c.translation,
         "translationOptions": c.translation_options,
         "translationSelected": c.translation_selected,
+        "translationCustom": c.translation_custom,
         "definition": c.definition,
         "phonetic": c.phonetic,
         "created": c.created,
@@ -235,6 +236,7 @@ def parse_card(raw):
         translation=_text(raw.get("translation"), "card.translation", 400),
         translation_options=_string_list(raw.get("translationOptions"), "card.translationOptions"),
         translation_selected=_string_list(raw.get("translationSelected"), "card.translationSelected"),
+        translation_custom=_string_list(raw.get("translationCustom"), "card.translationCustom"),
         definition=_text(raw.get("definition"), "card.definition", 20000),
         phonetic=_text(raw.get("phonetic"), "card.phonetic", 120),
         created=_int(raw.get("created"), "card.created", 0, 0),
@@ -393,6 +395,8 @@ def normalize_backup(payload):
                 if isinstance(raw.get("translationOptions"), list) else [],
             "translationSelected": [x for x in raw.get("translationSelected") or [] if isinstance(x, str)][:20]
                 if isinstance(raw.get("translationSelected"), list) else [],
+            "translationCustom": [x for x in raw.get("translationCustom") or [] if isinstance(x, str)][:20]
+                if isinstance(raw.get("translationCustom"), list) else [],
             "definition": raw.get("definition") if isinstance(raw.get("definition"), str) else "",
             "phonetic": raw.get("phonetic") if isinstance(raw.get("phonetic"), str) else "",
             "created": _norm_int(raw.get("created"), 0),

@@ -79,8 +79,9 @@ class StateApiTests(TestCase):
         card = next(c for c in s["cards"] if c["word"] == "nowhere in sight")
         card.update({
             "translation": "en ningún lado",
-            "translationOptions": ["en ningún lado", "en ninguna parte"],
-            "translationSelected": ["en ningún lado"],
+            "translationOptions": ["en ningún lado", "en ninguna parte", "pasar por"],
+            "translationSelected": ["en ningún lado", "pasar por"],
+            "translationCustom": ["pasar por"],
             "definition": "In no place.",
             "phonetic": "/ˈnoʊ.(h)wɛɹ/",
         })
@@ -88,16 +89,18 @@ class StateApiTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         db_card = Card.objects.get(pk=card["id"])
         self.assertEqual(db_card.translation, "en ningún lado")
-        self.assertEqual(db_card.translation_options, ["en ningún lado", "en ninguna parte"])
-        self.assertEqual(db_card.translation_selected, ["en ningún lado"])
+        self.assertEqual(db_card.translation_options, ["en ningún lado", "en ninguna parte", "pasar por"])
+        self.assertEqual(db_card.translation_selected, ["en ningún lado", "pasar por"])
+        self.assertEqual(db_card.translation_custom, ["pasar por"])
         self.assertEqual(db_card.definition, "In no place.")
         self.assertEqual(db_card.phonetic, "/ˈnoʊ.(h)wɛɹ/")
         s2 = self.get_state()
         c2 = next(c for c in s2["cards"] if c["id"] == card["id"])
         self.assertEqual((c2["translation"], c2["definition"], c2["phonetic"]),
                          ("en ningún lado", "In no place.", "/ˈnoʊ.(h)wɛɹ/"))
-        self.assertEqual(c2["translationOptions"], ["en ningún lado", "en ninguna parte"])
-        self.assertEqual(c2["translationSelected"], ["en ningún lado"])
+        self.assertEqual(c2["translationOptions"], ["en ningún lado", "en ninguna parte", "pasar por"])
+        self.assertEqual(c2["translationSelected"], ["en ningún lado", "pasar por"])
+        self.assertEqual(c2["translationCustom"], ["pasar por"])
 
     def test_translation_options_must_be_lists_of_text(self):
         s = self.get_state()
@@ -106,6 +109,9 @@ class StateApiTests(TestCase):
         self.assertEqual(self.post_state(self.wrap(bad)).status_code, 400)
         bad = json.loads(json.dumps(s))
         bad["cards"][0]["translationSelected"] = [1, 2]
+        self.assertEqual(self.post_state(self.wrap(bad)).status_code, 400)
+        bad = json.loads(json.dumps(s))
+        bad["cards"][0]["translationCustom"] = ["x" * 201]
         self.assertEqual(self.post_state(self.wrap(bad)).status_code, 400)
 
     def test_post_deletes_removed_items(self):
