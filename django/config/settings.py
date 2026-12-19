@@ -117,6 +117,11 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 
+# Diccionario inglés→español para la traducción automática (copia de Listraductor).
+# Por defecto: BASE_DIR / "data" / "dict.db". También se puede fijar con la
+# variable de entorno LISTRADUCTOR_DB.
+# LISTRADUCTOR_DB = BASE_DIR / "data" / "dict.db"
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration

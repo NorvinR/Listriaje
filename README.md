@@ -38,7 +38,25 @@ cd django
 - Los datos viven en **`django/db.sqlite3`** (no se sube a git). Se guardan solos en cada cambio: el chip de la cabecera muestra **Guardando… / ✓ Guardado / ⚠ Error al guardar** (clic en el chip para reintentar si falla).
 - Ya no hace falta *Guardar copia* para no perder nada; *Guardar copia* / *Abrir copia* siguen ahí como respaldo `.json` (mismo formato `triaje-copia.json`).
 - Si hay dos pestañas abiertas, al guardar la desfasada se recarga el estado y avisa («Se cambió en otra pestaña»).
+- **Traducción automática al añadir** (ver abajo): cada palabra nueva recibe traducción al español, definición en inglés y transcripción fonética.
 - El resto es idéntico: pestañas Vocabulario/Grammar, selectores Libro · File · Lección, atajos `1/2/3`, `Ctrl+Z`, drag & drop, temporizador, exportación a Anki, ejemplos del File 4.
+
+### Traducción automática (diccionario)
+
+Al añadir una palabra o expresión en **Vocabulario** y pulsar Enter, la tarjeta entra en **Inbox** al instante y, en paralelo, se consulta el diccionario local. La tarjeta muestra bajo la palabra:
+
+- **Traducción al español** (además rellena el campo *Significado / traducción* de ① si está vacío; luego es editable).
+- **Definición en inglés** (1–2 acepciones).
+- **Transcripción fonética** (IPA; se prefiere la pronunciación US).
+
+Detalles:
+
+- Funciona con palabras sueltas, **flexiones** (*went* → datos de *go* con IPA de *went*; *taken* → *take*), **frases hechas** (*parking lot*, *nowhere in sight*, *check-in*) y, si la frase no está en el diccionario, compone IPA/traducción palabra a palabra.
+- Si la palabra no existe, no se muestra nada. En tarjetas antiguas (ejemplos, copias importadas) sin datos aparece **Buscar datos en el diccionario** para consultarlos a mano.
+- El diccionario es una **copia de `listraductor/data/dict.db`** guardada en `django/data/dict.db` (~854 MB). Está **ignorada por git** (no cabe en GitHub): si clonas el repo en otra máquina, cópiala ahí o apunta a la original con la variable de entorno `LISTRADUCTOR_DB` (o el ajuste `LISTRADUCTOR_DB` de `config/settings.py`). Si el archivo falta, la app funciona igual sin los datos del diccionario.
+- Endpoint: `GET /api/lookup/?q=word` → `{found, query, matched, phonetic, definition, translation}`.
+
+> **Datos:** definiciones, pronunciaciones y traducciones al español vienen de Wiktionary (vía Wiktextract/Kaikki), **CC BY-SA 4.0**, obtenidos a través de Listraductor. Si redistribuyes `dict.db` o una versión modificada, debe seguir bajo CC BY-SA 4.0 y conservar la atribución a Wiktionary.
 
 ### Pasar tus datos del HTML a Django
 
@@ -72,6 +90,7 @@ django/
 │   ├── management/commands/import_backup.py
 │   └── static/triage/app.css · app.js
 ├── templates/triage/index.html
+├── data/dict.db         # copia del diccionario de Listraductor (~854 MB, ignorada por git)
 └── db.sqlite3           # tu base de datos (ignorada por git)
 ```
 
@@ -458,7 +477,8 @@ No hay dependencias externas: CSS y JavaScript van embebidos en el mismo archivo
 - **Idea original, concepto y diseño del producto:** © 2026 NorvinR.
 - **Código:** generado con asistencia de DeepSeek V4.1 Flash 1214 (proveedor `deepseek`, ID de modelo `deepseek-flash`); publicado bajo la [Licencia MIT](LICENSE).
 - **Favicon y logo:** la flor de lis de la app Listraductor, del mismo autor.
-- **Sin dependencias de terceros:** CSS y JavaScript están embebidos en `triaje.html`.
+- **Diccionario (solo versión Django):** definiciones, pronunciaciones y traducciones provienen de Wiktionary (vía Wiktextract/Kaikki), bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), obtenidos a través de Listraductor. Cualquier redistribución de `dict.db` o de una versión modificada debe permanecer bajo CC BY-SA 4.0 y mantener la atribución a Wiktionary. El archivo no forma parte del repositorio.
+- **Sin dependencias de terceros:** CSS y JavaScript están embebidos en `triaje.html` (y extraídos a `django/triage/static` en la versión Django).
 
 ---
 

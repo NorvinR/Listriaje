@@ -89,6 +89,9 @@ def serialize_card(c):
         "pile": c.pile,
         "sentence": c.sentence,
         "meaning": c.meaning,
+        "translation": c.translation,
+        "definition": c.definition,
+        "phonetic": c.phonetic,
         "created": c.created,
     }
 
@@ -210,6 +213,9 @@ def parse_card(raw):
         pile=_choice(raw.get("pile"), "card.pile", Pile.values),
         sentence=_text(raw.get("sentence"), "card.sentence", 20000),
         meaning=_text(raw.get("meaning"), "card.meaning", 500),
+        translation=_text(raw.get("translation"), "card.translation", 400),
+        definition=_text(raw.get("definition"), "card.definition", 20000),
+        phonetic=_text(raw.get("phonetic"), "card.phonetic", 120),
         created=_int(raw.get("created"), "card.created", 0, 0),
     )
 
@@ -361,6 +367,9 @@ def normalize_backup(payload):
             "pile": raw.get("pile") if raw.get("pile") in Pile.values else Pile.INBOX,
             "sentence": raw.get("sentence") if isinstance(raw.get("sentence"), str) else "",
             "meaning": raw.get("meaning") if isinstance(raw.get("meaning"), str) else "",
+            "translation": raw.get("translation") if isinstance(raw.get("translation"), str) else "",
+            "definition": raw.get("definition") if isinstance(raw.get("definition"), str) else "",
+            "phonetic": raw.get("phonetic") if isinstance(raw.get("phonetic"), str) else "",
             "created": _norm_int(raw.get("created"), 0),
         })
 

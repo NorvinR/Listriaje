@@ -28,4 +28,12 @@ Credits and third-party content:
 - Code generated with assistance from DeepSeek V4.1 Flash 1214
   (provider: deepseek, model ID: deepseek-flash).
 - Favicon and logo: fleur-de-lis from the Listraductor app, by the same author.
-- No third-party libraries: CSS and JavaScript are embedded in triaje.html.
+- Dictionary data for the automatic translation feature (django/data/dict.db):
+  definitions, pronunciations and translations come from Wiktionary
+  contributors (via Wiktextract/Kaikki), obtained through the Listraductor
+  project, and are licensed under CC BY-SA 4.0
+  (https://creativecommons.org/licenses/by-sa/4.0/). Any redistribution of
+  dict.db or a modified version of it must remain under CC BY-SA 4.0 and keep
+  attribution to Wiktionary. This data is not part of the git repository.
+- No third-party libraries: CSS and JavaScript are embedded in triaje.html
+  (and extracted to django/triage/static in the Django version).

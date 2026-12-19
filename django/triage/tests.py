@@ -1,12 +1,14 @@
 import json
+import sqlite3
 import tempfile
 from datetime import date, timedelta
 from pathlib import Path
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 
+from . import dictionary
 from . import state as state_service
 from .models import Card, GrammarError, GrammarPoint, Prefs
 
@@ -71,6 +73,25 @@ class StateApiTests(TestCase):
         self.assertIn("c-new", [c["id"] for c in s2["cards"]])
         card = Card.objects.get(pk="c-new")
         self.assertEqual((card.book, card.file, card.lesson, card.word), ("WB", 4, "B", "aisle seat"))
+
+    def test_card_dictionary_fields_roundtrip(self):
+        s = self.get_state()
+        card = next(c for c in s["cards"] if c["word"] == "nowhere in sight")
+        card.update({
+            "translation": "en ningún lado",
+            "definition": "In no place.",
+            "phonetic": "/ˈnoʊ.(h)wɛɹ/",
+        })
+        resp = self.post_state(self.wrap(s))
+        self.assertEqual(resp.status_code, 200)
+        db_card = Card.objects.get(pk=card["id"])
+        self.assertEqual(db_card.translation, "en ningún lado")
+        self.assertEqual(db_card.definition, "In no place.")
+        self.assertEqual(db_card.phonetic, "/ˈnoʊ.(h)wɛɹ/")
+        s2 = self.get_state()
+        c2 = next(c for c in s2["cards"] if c["id"] == card["id"])
+        self.assertEqual((c2["translation"], c2["definition"], c2["phonetic"]),
+                         ("en ningún lado", "In no place.", "/ˈnoʊ.(h)wɛɹ/"))
 
     def test_post_deletes_removed_items(self):
         s = self.get_state()
@@ -217,3 +238,174 @@ class ImportBackupCommandTests(TestCase):
     def test_missing_file_raises(self):
         with self.assertRaises(CommandError):
             call_command("import_backup", "no-existe.json")
+
+
+def _make_test_dict(path):
+    """Diccionario diminuto con el esquema de Listraductor para probar las consultas."""
+    con = sqlite3.connect(path)
+    cur = con.cursor()
+    cur.executescript(
+        """
+        CREATE TABLE entries (id INTEGER PRIMARY KEY, lemma TEXT NOT NULL, lemma_norm TEXT NOT NULL,
+                              pos TEXT NOT NULL, source_url TEXT NOT NULL DEFAULT '');
+        CREATE TABLE senses (id INTEGER PRIMARY KEY, entry_id INTEGER NOT NULL, sense_no INTEGER NOT NULL,
+                             gloss TEXT NOT NULL, tags TEXT NOT NULL DEFAULT '[]');
+        CREATE TABLE pronunciations (id INTEGER PRIMARY KEY, entry_id INTEGER NOT NULL, ipa TEXT,
+                                     accent TEXT, audio_url TEXT);
+        CREATE TABLE forms (id INTEGER PRIMARY KEY, entry_id INTEGER NOT NULL, form TEXT NOT NULL,
+                            form_norm TEXT NOT NULL, tags TEXT NOT NULL DEFAULT '[]');
+        CREATE TABLE translations (id INTEGER PRIMARY KEY, entry_id INTEGER NOT NULL, word TEXT NOT NULL,
+                                   sense_label TEXT, sense_no INTEGER, tags TEXT NOT NULL DEFAULT '[]');
+        """
+    )
+    cur.executemany(
+        "INSERT INTO entries (id, lemma, lemma_norm, pos) VALUES (?, ?, ?, ?)",
+        [
+            (1, "parking", "parking", "verb"),
+            (2, "parking", "parking", "noun"),
+            (3, "go", "go", "verb"),
+            (4, "went", "went", "verb"),
+            (5, "take", "take", "verb"),
+            (6, "aisle seat", "aisle seat", "noun"),
+            (7, "aisle", "aisle", "noun"),
+            (8, "seat", "seat", "noun"),
+            (9, "nowhere in sight", "nowhere in sight", "adjective"),
+            (10, "nowhere to be found", "nowhere to be found", "adjective"),
+            (11, "nowhere", "nowhere", "adverb"),
+            (12, "in", "in", "preposition"),
+            (13, "sight", "sight", "noun"),
+        ],
+    )
+    cur.executemany(
+        "INSERT INTO senses (id, entry_id, sense_no, gloss) VALUES (?, ?, ?, ?)",
+        [
+            (1, 1, 1, "present participle and gerund of park"),
+            (2, 2, 1, "Space in which to park a car."),
+            (3, 2, 2, "The action of the verb to park."),
+            (4, 3, 1, "To move or travel somewhere."),
+            (5, 4, 1, "simple past of go"),
+            (6, 4, 2, "past participle of go"),
+            (7, 5, 1, "To get into one's hands."),
+            (8, 6, 1, "A seat beside an aisle."),
+            (9, 7, 1, "A narrow passage."),
+            (10, 8, 1, "A place to sit."),
+            (11, 9, 1, "Alternative form of nowhere to be found."),
+            (12, 10, 1, "not present; missing or lost."),
+            (13, 11, 1, "In no place."),
+            (14, 12, 1, "Contained by."),
+            (15, 13, 1, "The sense of seeing."),
+        ],
+    )
+    cur.executemany(
+        "INSERT INTO pronunciations (entry_id, ipa, accent) VALUES (?, ?, ?)",
+        [
+            (2, "/ˈpɑː.kɪŋ/", "UK"), (2, "/ˈpɑɹ.kɪŋ/", "US"),
+            (3, "/ɡəʊ/", "UK"), (4, "/wɛnt/", "US"), (5, "/teɪk/", "US"),
+            (7, "/aɪl/", "US"), (8, "/siːt/", "US"),
+            (11, "/ˈnoʊ.wɛɹ/", "US"), (12, "/ɪn/", "US"), (13, "/saɪt/", "US"),
+        ],
+    )
+    cur.executemany(
+        "INSERT INTO translations (entry_id, word) VALUES (?, ?)",
+        [
+            (2, "aparcamiento"), (2, "estacionamiento"), (2, "aparcamiento"),
+            (3, "ir"), (3, "irse"),
+            (5, "tomar"), (5, "coger"),
+            (7, "pasillo"), (8, "asiento"),
+            (11, "en ninguna parte"), (12, "en"), (13, "vista"),
+        ],
+    )
+    cur.executemany(
+        "INSERT INTO forms (entry_id, form, form_norm) VALUES (?, ?, ?)",
+        [(3, "went", "went"), (5, "taken", "taken")],
+    )
+    con.commit()
+    con.close()
+
+
+class DictionaryLookupTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.tmpdir = tempfile.TemporaryDirectory()
+        cls.db_path = str(Path(cls.tmpdir.name) / "dict.db")
+        _make_test_dict(cls.db_path)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmpdir.cleanup()
+        super().tearDownClass()
+
+    def setUp(self):
+        self.override = override_settings(LISTRADUCTOR_DB=self.db_path)
+        self.override.enable()
+        self.addCleanup(self.override.disable)
+
+    def test_exact_word_prefers_us_and_translation(self):
+        r = dictionary.lookup("Parking")
+        self.assertTrue(r["found"])
+        self.assertEqual(r["matched"], "exact")
+        self.assertEqual(r["phonetic"], "/ˈpɑɹ.kɪŋ/")
+        self.assertEqual(r["definition"], "Space in which to park a car. The action of the verb to park.")
+        self.assertEqual(r["translation"], "aparcamiento, estacionamiento")
+
+    def test_inflected_form_redirects_to_base(self):
+        r = dictionary.lookup("went")
+        self.assertTrue(r["found"])
+        self.assertEqual(r["phonetic"], "/wɛnt/")
+        self.assertEqual(r["translation"], "ir, irse")
+        self.assertIn("To move or travel somewhere.", r["definition"])
+
+    def test_forms_table_fallback(self):
+        r = dictionary.lookup("taken")
+        self.assertTrue(r["found"])
+        self.assertEqual(r["matched"], "form")
+        self.assertEqual(r["phonetic"], "/teɪk/")
+        self.assertEqual(r["translation"], "tomar, coger")
+        self.assertIn("To get into one's hands.", r["definition"])
+
+    def test_phrase_without_ipa_or_translation_falls_back_to_words(self):
+        r = dictionary.lookup("aisle seat")
+        self.assertTrue(r["found"])
+        self.assertIn("A seat beside an aisle.", r["definition"])
+        self.assertEqual(r["phonetic"], "/aɪl/ /siːt/")
+        self.assertEqual(r["translation"], "aisle: pasillo; seat: asiento")
+
+    def test_alternative_form_redirects(self):
+        r = dictionary.lookup("nowhere in sight")
+        self.assertTrue(r["found"])
+        self.assertIn("not present; missing or lost.", r["definition"])
+        self.assertEqual(r["phonetic"], "/ˈnoʊ.wɛɹ/ /ɪn/ /saɪt/")
+        self.assertEqual(r["translation"], "nowhere: en ninguna parte; in: en; sight: vista")
+
+    def test_accents_and_apostrophes_normalize(self):
+        self.assertEqual(dictionary.normalize("  Aisle   SEAT! "), "aisle seat")
+        self.assertEqual(dictionary.lookup("  AISLE   seat ")["translation"], "aisle: pasillo; seat: asiento")
+
+    def test_unknown_word(self):
+        r = dictionary.lookup("qwertyx")
+        self.assertFalse(r["found"])
+        self.assertEqual(r["matched"], "none")
+        self.assertEqual((r["phonetic"], r["definition"], r["translation"]), ("", "", ""))
+
+    def test_empty_query(self):
+        r = dictionary.lookup("   ")
+        self.assertFalse(r["found"])
+
+    def test_missing_database_is_graceful(self):
+        with override_settings(LISTRADUCTOR_DB=str(Path(self.tmpdir.name) / "no-existe.db")):
+            r = dictionary.lookup("parking")
+        self.assertFalse(r["found"])
+        self.assertEqual(r["matched"], "none")
+
+    def test_lookup_api(self):
+        client = Client()
+        resp = client.get("/api/lookup/", {"q": "parking"})
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertTrue(data["found"])
+        self.assertEqual(data["translation"], "aparcamiento, estacionamiento")
+        self.assertEqual(data["phonetic"], "/ˈpɑɹ.kɪŋ/")
+        self.assertFalse(client.get("/api/lookup/", {"q": ""}).json()["found"])
+        self.assertEqual(client.get("/api/lookup/", {"q": "x" * 121}).status_code, 400)
+        self.assertEqual(client.post("/api/lookup/", {"q": "parking"}).status_code, 405)

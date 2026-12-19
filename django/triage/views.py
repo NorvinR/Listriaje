@@ -5,8 +5,9 @@ import json
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.csrf import ensure_csrf_cookie
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 
+from . import dictionary
 from . import state as state_service
 
 
@@ -36,3 +37,12 @@ def state_view(request):
         return JsonResponse({"error": str(exc)}, status=400)
 
     return JsonResponse(saved)
+
+
+@require_GET
+def lookup_view(request):
+    """GET /api/lookup/?q=word → traducción, definición en inglés e IPA."""
+    query = request.GET.get("q", "")
+    if len(query) > 120:
+        return JsonResponse({"error": "q: demasiado largo (máx. 120)"}, status=400)
+    return JsonResponse(dictionary.lookup(query))

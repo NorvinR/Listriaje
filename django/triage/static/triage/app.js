@@ -50,6 +50,9 @@
     if(LESSONS.indexOf(c.lesson) === -1) c.lesson = 'A';
     if(!c.sentence) c.sentence = '';
     if(!c.meaning) c.meaning = '';
+    if(typeof c.translation !== 'string') c.translation = '';
+    if(typeof c.definition !== 'string') c.definition = '';
+    if(typeof c.phonetic !== 'string') c.phonetic = '';
     if(!c.id) c.id = uid();
     return c;
   }
@@ -786,6 +789,23 @@
       del
     ]));
 
+    // Diccionario: transcripción fonética, traducción al español y definición en inglés
+    if(c._lookup){
+      card.append(el('div', {class:'dict dict-loading', text:'buscando en el diccionario…'}));
+    }else if(c.phonetic || c.translation || c.definition){
+      var dict = el('div', {class:'dict'});
+      var dictLine = el('div', {class:'dict-line'});
+      if(c.phonetic) dictLine.append(el('span', {class:'dict-ipa', text:c.phonetic}));
+      if(c.translation) dictLine.append(el('span', {class:'dict-tr', text:c.translation}));
+      if(dictLine.childNodes.length) dict.append(dictLine);
+      if(c.definition) dict.append(el('div', {class:'dict-def', text:c.definition, title:c.definition}));
+      card.append(dict);
+    }else{
+      var lookupBtn = el('button', {type:'button', class:'dict-btn', text:'Buscar datos en el diccionario'});
+      lookupBtn.addEventListener('click', function(e){ e.stopPropagation(); lookupForCard(c.id); });
+      card.append(lookupBtn);
+    }
+
     if(c.pile === 'active'){
       var sentence = el('textarea', {class:'inp', rows:'2', placeholder:'Mi frase, con la expresión dentro…'});
       sentence.value = c.sentence || '';
@@ -834,13 +854,48 @@
 
     snapshot();
     var card = {id:uid(), book:state.book, file:state.file, lesson:state.lesson, word:word,
-                origin:state.origin, pile:'inbox', sentence:'', meaning:'', created:Date.now()};
+                origin:state.origin, pile:'inbox', sentence:'', meaning:'',
+                translation:'', definition:'', phonetic:'', created:Date.now()};
     state.cards.push(card);
     save();
     input.value = '';
     selectedId = card.id;
     render();
     input.focus();
+    lookupForCard(card.id);
+  }
+
+  /* ---------------- diccionario (traducción automática) ---------------- */
+
+  function lookupForCard(id){
+    var c = byId(id);
+    if(!c) return;
+    if(c._lookup) return;
+    c._lookup = true;
+    render();
+
+    fetch('/api/lookup/?q=' + encodeURIComponent(c.word), {headers: {'Accept': 'application/json'}})
+      .then(function(res){
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function(data){
+        var card = byId(id);
+        if(!card) return;
+        delete card._lookup;
+        if(data && data.found){
+          card.translation = data.translation || '';
+          card.definition = data.definition || '';
+          card.phonetic = data.phonetic || '';
+          if(!card.meaning && card.translation) card.meaning = card.translation;
+          save();
+        }
+        render();
+      })
+      .catch(function(){
+        var card = byId(id);
+        if(card){ delete card._lookup; render(); }
+      });
   }
 
   function moveCard(id, pile){
