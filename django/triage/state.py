@@ -90,6 +90,8 @@ def serialize_card(c):
         "sentence": c.sentence,
         "meaning": c.meaning,
         "translation": c.translation,
+        "translationOptions": c.translation_options,
+        "translationSelected": c.translation_selected,
         "definition": c.definition,
         "phonetic": c.phonetic,
         "created": c.created,
@@ -200,6 +202,23 @@ def _file(value):
     return n
 
 
+def _string_list(value, field, max_items=20, max_len=200):
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise StateError(f"{field}: debe ser una lista")
+    if len(value) > max_items:
+        raise StateError(f"{field}: demasiados elementos (máx. {max_items})")
+    out = []
+    for item in value:
+        if not isinstance(item, str):
+            raise StateError(f"{field}: cada elemento debe ser texto")
+        if len(item) > max_len:
+            raise StateError(f"{field}: elemento demasiado largo (máx. {max_len})")
+        out.append(item)
+    return out
+
+
 def parse_card(raw):
     if not isinstance(raw, dict):
         raise StateError("tarjeta inválida")
@@ -214,6 +233,8 @@ def parse_card(raw):
         sentence=_text(raw.get("sentence"), "card.sentence", 20000),
         meaning=_text(raw.get("meaning"), "card.meaning", 500),
         translation=_text(raw.get("translation"), "card.translation", 400),
+        translation_options=_string_list(raw.get("translationOptions"), "card.translationOptions"),
+        translation_selected=_string_list(raw.get("translationSelected"), "card.translationSelected"),
         definition=_text(raw.get("definition"), "card.definition", 20000),
         phonetic=_text(raw.get("phonetic"), "card.phonetic", 120),
         created=_int(raw.get("created"), "card.created", 0, 0),
@@ -368,6 +389,10 @@ def normalize_backup(payload):
             "sentence": raw.get("sentence") if isinstance(raw.get("sentence"), str) else "",
             "meaning": raw.get("meaning") if isinstance(raw.get("meaning"), str) else "",
             "translation": raw.get("translation") if isinstance(raw.get("translation"), str) else "",
+            "translationOptions": [x for x in raw.get("translationOptions") or [] if isinstance(x, str)][:20]
+                if isinstance(raw.get("translationOptions"), list) else [],
+            "translationSelected": [x for x in raw.get("translationSelected") or [] if isinstance(x, str)][:20]
+                if isinstance(raw.get("translationSelected"), list) else [],
             "definition": raw.get("definition") if isinstance(raw.get("definition"), str) else "",
             "phonetic": raw.get("phonetic") if isinstance(raw.get("phonetic"), str) else "",
             "created": _norm_int(raw.get("created"), 0),

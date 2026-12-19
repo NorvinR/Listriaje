@@ -50,6 +50,8 @@ class Card(models.Model):
     sentence = models.TextField(blank=True, default="")
     meaning = models.CharField(max_length=500, blank=True, default="")
     translation = models.CharField(max_length=400, blank=True, default="", help_text="Traducción al español (automática)")
+    translation_options = models.JSONField(default=list, blank=True, help_text="Traducciones candidatas del diccionario")
+    translation_selected = models.JSONField(default=list, blank=True, help_text="Traducciones marcadas por el usuario")
     definition = models.TextField(blank=True, default="", help_text="Definición en inglés (automática)")
     phonetic = models.CharField(max_length=120, blank=True, default="", help_text="Transcripción fonética IPA")
     created = models.BigIntegerField(default=0, help_text="Timestamp en ms (lo pone el cliente)")

@@ -51,6 +51,8 @@
     if(!c.sentence) c.sentence = '';
     if(!c.meaning) c.meaning = '';
     if(typeof c.translation !== 'string') c.translation = '';
+    if(!Array.isArray(c.translationOptions)) c.translationOptions = [];
+    if(!Array.isArray(c.translationSelected)) c.translationSelected = [];
     if(typeof c.definition !== 'string') c.definition = '';
     if(typeof c.phonetic !== 'string') c.phonetic = '';
     if(!c.id) c.id = uid();
@@ -789,15 +791,31 @@
       del
     ]));
 
-    // Diccionario: transcripción fonética, traducción al español y definición en inglés
+    // Diccionario: transcripción fonética, traducciones al español (pulsables) y definición en inglés
+    var hasOptions = Array.isArray(c.translationOptions) && c.translationOptions.length > 0;
+    var hasDict = !!(c.phonetic || c.translation || c.definition || hasOptions);
     if(c._lookup){
       card.append(el('div', {class:'dict dict-loading', text:'buscando en el diccionario…'}));
-    }else if(c.phonetic || c.translation || c.definition){
+    }else if(hasDict){
       var dict = el('div', {class:'dict'});
       var dictLine = el('div', {class:'dict-line'});
       if(c.phonetic) dictLine.append(el('span', {class:'dict-ipa', text:c.phonetic}));
-      if(c.translation) dictLine.append(el('span', {class:'dict-tr', text:c.translation}));
+      if(c.translation && !hasOptions) dictLine.append(el('span', {class:'dict-tr', text:c.translation}));
       if(dictLine.childNodes.length) dict.append(dictLine);
+
+      if(hasOptions){
+        var optsBox = el('div', {class:'dict-opts', role:'group', 'aria-label':'Traducciones al español (clic para marcar o quitar)'});
+        c.translationOptions.forEach(function(opt){
+          var on = (c.translationSelected || []).indexOf(opt) !== -1;
+          var pill = el('button', {type:'button', class:'tr-opt' + (on ? ' on' : ''), text:opt,
+                                   'aria-pressed': on ? 'true' : 'false',
+                                   title: on ? 'Quitar esta traducción' : 'Usar esta traducción'});
+          pill.addEventListener('click', function(e){ e.stopPropagation(); toggleTranslation(c.id, opt); });
+          optsBox.append(pill);
+        });
+        dict.append(optsBox);
+      }
+
       if(c.definition) dict.append(el('div', {class:'dict-def', text:c.definition, title:c.definition}));
       card.append(dict);
     }else{
@@ -884,9 +902,17 @@
         if(!card) return;
         delete card._lookup;
         if(data && data.found){
-          card.translation = data.translation || '';
+          var opts = Array.isArray(data.translations) ? data.translations.slice(0, 20) : [];
+          card.translationOptions = opts;
           card.definition = data.definition || '';
           card.phonetic = data.phonetic || '';
+          if(opts.length){
+            card.translationSelected = [opts[0]];
+            card.translation = opts[0];
+          }else{
+            card.translationSelected = [];
+            card.translation = data.translation || '';
+          }
           if(!card.meaning && card.translation) card.meaning = card.translation;
           save();
         }
@@ -896,6 +922,24 @@
         var card = byId(id);
         if(card){ delete card._lookup; render(); }
       });
+  }
+
+  function toggleTranslation(id, option){
+    var c = byId(id);
+    if(!c) return;
+    var selected = Array.isArray(c.translationSelected) ? c.translationSelected.slice() : [];
+    var idx = selected.indexOf(option);
+    if(idx === -1) selected.push(option); else selected.splice(idx, 1);
+    if(Array.isArray(c.translationOptions)){
+      selected = c.translationOptions.filter(function(o){ return selected.indexOf(o) !== -1; });
+    }
+    var oldTr = c.translation || '';
+    c.translationSelected = selected;
+    c.translation = selected.join(', ');
+    if(!c.meaning) c.meaning = c.translation;
+    else if(c.meaning === oldTr) c.meaning = c.translation;
+    save();
+    render();
   }
 
   function moveCard(id, pile){

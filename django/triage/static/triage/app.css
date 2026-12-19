@@ -93,6 +93,11 @@
   .dict-line{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
   .dict-ipa{font-size:11.5px;color:var(--muted);white-space:nowrap}
   .dict-tr{font-weight:600;color:#0f766e}
+  .dict-opts{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+  .tr-opt{border:1px solid var(--line);background:#fbfcfe;color:#475569;font-size:11.5px;line-height:1.3;font-weight:500;border-radius:999px;padding:2px 8px;cursor:pointer;text-align:left}
+  .tr-opt:hover{border-color:#94a3b8;color:var(--ink)}
+  .tr-opt.on{background:#ecfdf5;border-color:#6ee7b7;color:#0f766e;font-weight:700}
+  .tr-opt:focus-visible{outline:2px solid var(--passive);outline-offset:1px}
   .dict-def{color:var(--muted);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
   .dict-loading{font-style:italic;color:#94a3b8;font-size:11.5px}
   .dict-btn{border:0;background:transparent;padding:0;margin-top:4px;font-size:11px;color:#94a3b8;text-align:left;cursor:pointer;text-decoration:underline dotted}

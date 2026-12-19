@@ -39,6 +39,7 @@ REDIRECT_RE = re.compile(
 MAX_PHONETIC = 120
 MAX_TRANSLATION = 400
 MAX_DEFINITION = 500
+MAX_OPTIONS = 10  # traducciones candidatas que se ofrecen para elegir
 
 
 def dict_path():
@@ -251,6 +252,7 @@ def _phrase_fallback(cur, norm):
         "matched": "phrase",
         "phonetic": phonetic,
         "translation": translation,
+        "translations": [],
         "definition": definition,
     }
 
@@ -289,29 +291,32 @@ def _lookup_exact(cur, norm):
     if not entries:
         return None
     primary = _pick_primary(cur, entries)
-    primary_tr = _translations(cur, primary["id"], 8)
+    primary_tr = _translations(cur, primary["id"], MAX_OPTIONS)
     # Solo se sigue la redirección («simple past of go», «Alternative form of…») si la
     # entrada principal no tiene traducción propia; así «went» → go, pero «better» se queda.
     base = primary if primary_tr else _follow_redirects(cur, primary)
     redirected = base["id"] != primary["id"]
 
     phonetic = _best_ipa(cur, primary["id"])
-    translation = _translations(cur, primary["id"])
-    if not translation and redirected:
-        translation = _translations(cur, base["id"])
-    if not translation:
+    options = list(primary_tr)
+    if not options and redirected:
+        options = _translations(cur, base["id"], MAX_OPTIONS)
+    if not options:
         for other in entries:
             if other["id"] == primary["id"]:
                 continue
-            tr = _translations(cur, other["id"])
+            tr = _translations(cur, other["id"], MAX_OPTIONS)
             if tr:
-                translation = tr
+                options = tr
                 break
 
     glosses = _glosses(cur, base["id"], 2)
     if not glosses or (redirected and not glosses[0]):
         glosses = _glosses(cur, primary["id"], 2)
     definition = " ".join(g.strip() for g in glosses if g and g.strip())
+
+    translations = options
+    translation = ", ".join(options[:4]) if options else ""
 
     # Si a la entrada exacta le falta IPA o traducción (típico en frases hechas),
     # se completa palabra a palabra.
@@ -322,13 +327,15 @@ def _lookup_exact(cur, norm):
                 phonetic = fb["phonetic"]
             if not translation:
                 translation = fb["translation"]
+                translations = []
             if not definition:
                 definition = fb["definition"]
 
     return {
         "matched": "exact",
         "phonetic": phonetic,
-        "translation": ", ".join(translation) if isinstance(translation, list) else translation,
+        "translation": translation,
+        "translations": translations,
         "definition": definition,
     }
 
@@ -342,12 +349,13 @@ def _lookup_with(cur, norm):
     via_form = _entry_via_forms(cur, norm)
     if via_form is not None:
         base = _follow_redirects(cur, via_form)
-        tr = _translations(cur, via_form["id"]) or _translations(cur, base["id"])
+        tr = _translations(cur, via_form["id"], MAX_OPTIONS) or _translations(cur, base["id"], MAX_OPTIONS)
         gl = _glosses(cur, base["id"], 2) or _glosses(cur, via_form["id"], 2)
         return {
             "matched": "form",
             "phonetic": _best_ipa(cur, via_form["id"]) or _best_ipa(cur, base["id"]),
-            "translation": ", ".join(tr),
+            "translation": ", ".join(tr[:4]),
+            "translations": tr,
             "definition": " ".join(g.strip() for g in gl if g and g.strip()),
         }
 
@@ -355,11 +363,11 @@ def _lookup_with(cur, norm):
 
 
 def lookup(query):
-    """Busca una palabra o frase y devuelve phonetic / definition / translation."""
+    """Busca una palabra o frase y devuelve phonetic / definition / translation(es)."""
     original = re.sub(r"\s+", " ", str(query or "")).strip()
     result = {
         "found": False, "query": original, "matched": "none",
-        "phonetic": "", "definition": "", "translation": "",
+        "phonetic": "", "definition": "", "translation": "", "translations": [],
     }
     norm = normalize(query)
     if not norm or len(norm) > 120:
@@ -378,11 +386,24 @@ def lookup(query):
     if not data:
         return result
 
+    raw_options = data.get("translations") or []
+    options, seen = [], set()
+    for item in raw_options:
+        text = _clip(item, 200)
+        if text and text not in seen:
+            seen.add(text)
+            options.append(text)
+        if len(options) >= MAX_OPTIONS:
+            break
+
     result.update({
         "matched": data.get("matched", "none"),
         "phonetic": _clip(data.get("phonetic", ""), MAX_PHONETIC),
         "translation": _clip(data.get("translation", ""), MAX_TRANSLATION),
+        "translations": options,
         "definition": _clip(data.get("definition", ""), MAX_DEFINITION),
     })
-    result["found"] = bool(result["phonetic"] or result["translation"] or result["definition"])
+    result["found"] = bool(
+        result["phonetic"] or result["translation"] or result["definition"] or result["translations"]
+    )
     return result

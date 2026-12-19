@@ -79,6 +79,8 @@ class StateApiTests(TestCase):
         card = next(c for c in s["cards"] if c["word"] == "nowhere in sight")
         card.update({
             "translation": "en ningún lado",
+            "translationOptions": ["en ningún lado", "en ninguna parte"],
+            "translationSelected": ["en ningún lado"],
             "definition": "In no place.",
             "phonetic": "/ˈnoʊ.(h)wɛɹ/",
         })
@@ -86,12 +88,25 @@ class StateApiTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         db_card = Card.objects.get(pk=card["id"])
         self.assertEqual(db_card.translation, "en ningún lado")
+        self.assertEqual(db_card.translation_options, ["en ningún lado", "en ninguna parte"])
+        self.assertEqual(db_card.translation_selected, ["en ningún lado"])
         self.assertEqual(db_card.definition, "In no place.")
         self.assertEqual(db_card.phonetic, "/ˈnoʊ.(h)wɛɹ/")
         s2 = self.get_state()
         c2 = next(c for c in s2["cards"] if c["id"] == card["id"])
         self.assertEqual((c2["translation"], c2["definition"], c2["phonetic"]),
                          ("en ningún lado", "In no place.", "/ˈnoʊ.(h)wɛɹ/"))
+        self.assertEqual(c2["translationOptions"], ["en ningún lado", "en ninguna parte"])
+        self.assertEqual(c2["translationSelected"], ["en ningún lado"])
+
+    def test_translation_options_must_be_lists_of_text(self):
+        s = self.get_state()
+        bad = json.loads(json.dumps(s))
+        bad["cards"][0]["translationOptions"] = "no es una lista"
+        self.assertEqual(self.post_state(self.wrap(bad)).status_code, 400)
+        bad = json.loads(json.dumps(s))
+        bad["cards"][0]["translationSelected"] = [1, 2]
+        self.assertEqual(self.post_state(self.wrap(bad)).status_code, 400)
 
     def test_post_deletes_removed_items(self):
         s = self.get_state()
@@ -348,12 +363,14 @@ class DictionaryLookupTests(TestCase):
         self.assertEqual(r["phonetic"], "/ˈpɑɹ.kɪŋ/")
         self.assertEqual(r["definition"], "Space in which to park a car. The action of the verb to park.")
         self.assertEqual(r["translation"], "aparcamiento, estacionamiento")
+        self.assertEqual(r["translations"], ["aparcamiento", "estacionamiento"])
 
     def test_inflected_form_redirects_to_base(self):
         r = dictionary.lookup("went")
         self.assertTrue(r["found"])
         self.assertEqual(r["phonetic"], "/wɛnt/")
         self.assertEqual(r["translation"], "ir, irse")
+        self.assertEqual(r["translations"], ["ir", "irse"])
         self.assertIn("To move or travel somewhere.", r["definition"])
 
     def test_forms_table_fallback(self):
@@ -362,6 +379,7 @@ class DictionaryLookupTests(TestCase):
         self.assertEqual(r["matched"], "form")
         self.assertEqual(r["phonetic"], "/teɪk/")
         self.assertEqual(r["translation"], "tomar, coger")
+        self.assertEqual(r["translations"], ["tomar", "coger"])
         self.assertIn("To get into one's hands.", r["definition"])
 
     def test_phrase_without_ipa_or_translation_falls_back_to_words(self):
@@ -370,6 +388,7 @@ class DictionaryLookupTests(TestCase):
         self.assertIn("A seat beside an aisle.", r["definition"])
         self.assertEqual(r["phonetic"], "/aɪl/ /siːt/")
         self.assertEqual(r["translation"], "aisle: pasillo; seat: asiento")
+        self.assertEqual(r["translations"], [])
 
     def test_alternative_form_redirects(self):
         r = dictionary.lookup("nowhere in sight")
@@ -377,6 +396,7 @@ class DictionaryLookupTests(TestCase):
         self.assertIn("not present; missing or lost.", r["definition"])
         self.assertEqual(r["phonetic"], "/ˈnoʊ.wɛɹ/ /ɪn/ /saɪt/")
         self.assertEqual(r["translation"], "nowhere: en ninguna parte; in: en; sight: vista")
+        self.assertEqual(r["translations"], [])
 
     def test_accents_and_apostrophes_normalize(self):
         self.assertEqual(dictionary.normalize("  Aisle   SEAT! "), "aisle seat")
@@ -386,7 +406,7 @@ class DictionaryLookupTests(TestCase):
         r = dictionary.lookup("qwertyx")
         self.assertFalse(r["found"])
         self.assertEqual(r["matched"], "none")
-        self.assertEqual((r["phonetic"], r["definition"], r["translation"]), ("", "", ""))
+        self.assertEqual((r["phonetic"], r["definition"], r["translation"], r["translations"]), ("", "", "", []))
 
     def test_empty_query(self):
         r = dictionary.lookup("   ")
@@ -405,6 +425,7 @@ class DictionaryLookupTests(TestCase):
         data = resp.json()
         self.assertTrue(data["found"])
         self.assertEqual(data["translation"], "aparcamiento, estacionamiento")
+        self.assertEqual(data["translations"], ["aparcamiento", "estacionamiento"])
         self.assertEqual(data["phonetic"], "/ˈpɑɹ.kɪŋ/")
         self.assertFalse(client.get("/api/lookup/", {"q": ""}).json()["found"])
         self.assertEqual(client.get("/api/lookup/", {"q": "x" * 121}).status_code, 400)
